@@ -10,6 +10,8 @@ export const authorize = (permissionKey: string): RequestHandler => {
     if (!authReq.user) {
       return res.status(401).json({
         success: false,
+        statusCode: 401,
+        code: "ERR_401_UNAUTHORIZED",
         message: "Unauthorized",
       });
     }
@@ -21,6 +23,8 @@ export const authorize = (permissionKey: string): RequestHandler => {
     if (!hasPermission) {
       return res.status(403).json({
         success: false,
+        statusCode: 403,
+        code: "ERR_403_FORBIDDEN",
         message: `Forbidden. Required permission: ${permissionKey}`,
         required_permission: permissionKey,
       });
@@ -37,6 +41,8 @@ export const authorizeAny = (...permissionKeys: string[]): RequestHandler => {
     if (!authReq.user) {
       return res.status(401).json({
         success: false,
+        statusCode: 401,
+        code: "ERR_401_UNAUTHORIZED",
         message: "Unauthorized",
       });
     }
@@ -52,6 +58,8 @@ export const authorizeAny = (...permissionKeys: string[]): RequestHandler => {
 
     return res.status(403).json({
       success: false,
+      statusCode: 403,
+      code: "ERR_403_FORBIDDEN",
       message: `Forbidden. Required one of permissions: ${permissionKeys.join(", ")}`,
       required_permissions: permissionKeys,
     });

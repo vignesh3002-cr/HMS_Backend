@@ -343,15 +343,20 @@ class AppointmentRepository {
         const { hourIndex, hourStartMinutes, hourEndMinutes } = (0, appointment_utils_1.computeHourIndexAndRange)(apptMin, schedulesForHour);
         const hourStartDate = (0, appointment_utils_1.timeStringToDate)((0, appointment_utils_1.minutesToHHmm)(hourStartMinutes % 1440));
         const hourEndDate = (0, appointment_utils_1.timeStringToDate)((0, appointment_utils_1.minutesToHHmm)(hourEndMinutes % 1440));
+        const crossesMidnight = hourEndMinutes >= 1440;
         // Find existing active appointments in this hour window (excluding self on reschedule)
         const existingHourAppts = await tx.appointment_history.findMany({
             where: {
                 employee_id: empId,
                 appointment_date: appointmentDate,
-                appointment_time: {
-                    gte: hourStartDate,
-                    lt: hourEndDate
-                },
+                ...(crossesMidnight
+                    ? {}
+                    : {
+                        appointment_time: {
+                            gte: hourStartDate,
+                            lt: hourEndDate
+                        }
+                    }),
                 status: { notIn: appointment_constants_1.NON_BLOCKING_APPOINTMENT_STATUSES },
                 ...(excludeAppointmentId ? { appointment_id: { not: excludeAppointmentId } } : {})
             },
@@ -371,6 +376,12 @@ class AppointmentRepository {
         let earliestLaterSlotIndex = null;
         let latestPredecessorBase = null;
         for (const appt of existingHourAppts) {
+            let aMin = appt.appointment_time ? (0, appointment_utils_1.parseTimeToMinutes)(appt.appointment_time) : hourStartMinutes;
+            if (hourEndMinutes > 1440 && aMin < hourStartMinutes) {
+                aMin += 1440;
+            }
+            if (aMin < hourStartMinutes || aMin >= hourEndMinutes)
+                continue;
             if (!appt.token_number)
                 continue;
             existingTokens.add(appt.token_number.toUpperCase());
@@ -379,10 +390,6 @@ class AppointmentRepository {
                 continue;
             if (!parsed.suffix) {
                 usedIndices.add(parsed.slotIndex);
-            }
-            let aMin = appt.appointment_time ? (0, appointment_utils_1.parseTimeToMinutes)(appt.appointment_time) : hourStartMinutes;
-            if (hourEndMinutes > 1440 && aMin < hourStartMinutes) {
-                aMin += 1440;
             }
             if (aMin > normalizedTargetMin) {
                 if (!parsed.suffix && (earliestLaterSlotIndex === null || parsed.slotIndex < earliestLaterSlotIndex)) {

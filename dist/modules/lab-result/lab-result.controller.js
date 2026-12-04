@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LabResultController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const lab_result_service_1 = require("./lab-result.service");
 const service = new lab_result_service_1.LabResultService();
 class LabResultController {
@@ -14,10 +15,7 @@ class LabResultController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getById(req, res) {
@@ -30,10 +28,7 @@ class LabResultController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async create(req, res) {
@@ -45,10 +40,7 @@ class LabResultController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async batchSave(req, res) {
@@ -71,10 +63,7 @@ class LabResultController {
         }
         catch (error) {
             console.error("Batch save error:", error);
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to batch save lab results"
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async update(req, res) {
@@ -87,10 +76,7 @@ class LabResultController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async delete(req, res) {
@@ -103,10 +89,7 @@ class LabResultController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

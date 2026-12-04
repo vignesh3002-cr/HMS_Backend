@@ -945,10 +945,12 @@ model chemotherapy_plan {
   oncology_staging_detail               oncology_staging_detail?                @relation(fields: [staging_detail_id], references: [staging_detail_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_chemo_plan_staging_detail")
   cancer_subtypes                       cancer_subtypes?                        @relation(fields: [subtype_id], references: [subtype_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_chemo_plan_subtype")
   user_table                            user_table?                             @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_chemo_plan_user")
+  chemotherapy_plan_consent             chemotherapy_plan_consent?
   chemotherapy_plan_hydration           chemotherapy_plan_hydration[]
   chemotherapy_plan_items               chemotherapy_plan_items[]
   chemotherapy_plan_order               chemotherapy_plan_order[]
   chemotherapy_plan_order_investigation chemotherapy_plan_order_investigation[]
+  patient_document                      patient_document[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1516,6 +1518,7 @@ model doctor_profile {
   consultation_minutes Int       @default(15)
   id                   BigInt    @id @default(autoincrement())
   doctor_bio           String?   @db.VarChar
+  billing_service_type String?   @db.VarChar(50)
   employees            employees @relation(fields: [employee_id], references: [employee_id], onDelete: NoAction, onUpdate: NoAction)
 }
 
@@ -2405,6 +2408,7 @@ model lab_test_master {
   tat_text                              String?                                 @db.VarChar(100)
   needs_review                          Boolean?                                @default(false)
   expiry_time_hours                     Decimal?                                @default(2.00) @db.Decimal(5, 2)
+  tariff_item_id                        String?                                 @db.VarChar(100)
   chemotherapy_plan_order_investigation chemotherapy_plan_order_investigation[]
   drug_lab_monitoring                   drug_lab_monitoring[]
   encounter_report                      encounter_report[]
@@ -2834,25 +2838,24 @@ model patient_comorbidity {
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model patient_document {
-  id            BigInt         @id @default(autoincrement())
-  document_id   String         @unique @db.VarChar(100)
-  patient_id    String         @db.VarChar(100)
-  file_name     String         @db.VarChar(255)
-  original_name String         @db.VarChar(255)
-  file_type     String         @db.VarChar(100)
-  file_size     BigInt
-  file_data     String
-  category      String?        @default("Clinical") @db.VarChar(100)
-  uploaded_by   String?        @db.VarChar(100)
-  created_at    DateTime?      @default(now()) @db.Timestamptz(6)
-  updated_at    DateTime?      @default(now()) @db.Timestamptz(6)
-  encounter_no  String?        @db.VarChar(100)
-  document_type String?        @db.VarChar(100)
-  // Consent forms (and other documents) can be filed against one planned
-  // chemotherapy course. NULL for patient-level / legacy uploads.
-  chemotherapy_plan_id String? @db.VarChar(100)
-  genomic_test  genomic_test[]
-  encounter     encounter?     @relation(fields: [encounter_no], references: [encounter_no], onDelete: NoAction, onUpdate: NoAction, map: "fk_patient_document_encounter")
+  id                   BigInt             @id @default(autoincrement())
+  document_id          String             @unique @db.VarChar(100)
+  patient_id           String             @db.VarChar(100)
+  file_name            String             @db.VarChar(255)
+  original_name        String             @db.VarChar(255)
+  file_type            String             @db.VarChar(100)
+  file_size            BigInt
+  file_data            String
+  category             String?            @default("Clinical") @db.VarChar(100)
+  uploaded_by          String?            @db.VarChar(100)
+  created_at           DateTime?          @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime?          @default(now()) @db.Timestamptz(6)
+  encounter_no         String?            @db.VarChar(100)
+  document_type        String?            @db.VarChar(100)
+  chemotherapy_plan_id String?            @db.VarChar(100)
+  genomic_test         genomic_test[]
+  chemotherapy_plan    chemotherapy_plan? @relation(fields: [chemotherapy_plan_id], references: [chemotherapy_plan_id], onUpdate: NoAction, map: "fk_patient_document_chemo_plan")
+  encounter            encounter?         @relation(fields: [encounter_no], references: [encounter_no], onDelete: NoAction, onUpdate: NoAction, map: "fk_patient_document_encounter")
 
   @@index([encounter_no], map: "idx_patient_document_encounter", where: raw("(encounter_no IS NOT NULL)"))
   @@index([patient_id], map: "idx_patient_document_patient")
@@ -2862,24 +2865,25 @@ model patient_document {
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model chemotherapy_plan_consent {
-  id                  BigInt   @id @default(autoincrement())
-  consent_id          String   @unique(map: "uq_chemo_plan_consent_id") @db.VarChar(100)
-  chemotherapy_plan_id String  @unique(map: "uq_chemo_plan_consent_plan") @db.VarChar(100)
-  patient_id          String   @db.VarChar(100)
-  patient_signature   String?
-  witness_signature   String?
-  doctor_signature    String?
-  patient_name        String?  @db.VarChar(255)
-  witness_name        String?  @db.VarChar(255)
-  witness_relation    String?  @db.VarChar(100)
-  doctor_name         String?  @db.VarChar(255)
-  doctor_reg_no       String?  @db.VarChar(100)
-  consent_date        DateTime? @db.Date
-  status              String   @default("DRAFT") @db.VarChar(20)
-  signed_at           DateTime? @db.Timestamp(6)
-  signed_by           String?  @db.VarChar(100)
-  created_at          DateTime? @default(now()) @db.Timestamp(6)
-  updated_at          DateTime? @default(now()) @db.Timestamp(6)
+  id                   BigInt            @id @default(autoincrement())
+  consent_id           String            @unique(map: "uq_chemo_plan_consent_id") @db.VarChar(100)
+  chemotherapy_plan_id String            @unique(map: "uq_chemo_plan_consent_plan") @db.VarChar(100)
+  patient_id           String            @db.VarChar(100)
+  patient_signature    String?
+  witness_signature    String?
+  doctor_signature     String?
+  patient_name         String?           @db.VarChar(255)
+  witness_name         String?           @db.VarChar(255)
+  witness_relation     String?           @db.VarChar(100)
+  doctor_name          String?           @db.VarChar(255)
+  doctor_reg_no        String?           @db.VarChar(100)
+  consent_date         DateTime?         @db.Date
+  status               String            @default("DRAFT") @db.VarChar(20)
+  signed_at            DateTime?         @db.Timestamp(6)
+  signed_by            String?           @db.VarChar(100)
+  created_at           DateTime?         @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?         @default(now()) @db.Timestamp(6)
+  chemotherapy_plan    chemotherapy_plan @relation(fields: [chemotherapy_plan_id], references: [chemotherapy_plan_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_chemo_plan_consent_plan")
 
   @@index([patient_id], map: "idx_chemo_plan_consent_patient")
 }
@@ -3589,6 +3593,365 @@ model ward_master {
   branch        branch       @relation(fields: [branch_id], references: [branch_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_ward_branch")
 
   @@index([branch_id], map: "idx_ward_branch")
+}
+
+model billing_bill {
+  id                         BigInt                       @id @default(autoincrement())
+  bill_id                    String                       @unique @db.VarChar(100)
+  bill_no                    String                       @unique @db.VarChar(100)
+  patient_id                 String                       @db.VarChar(100)
+  branch_id                  String                       @db.VarChar(100)
+  appointment_id             String?                      @db.VarChar(100)
+  encounter_no               String?                      @db.VarChar(100)
+  admission_id               String?                      @db.VarChar(100)
+  bill_type                  String                       @default("OPD") @db.VarChar(50)
+  status                     String                       @default("OPEN") @db.VarChar(30)
+  subtotal                   Decimal                      @default(0) @db.Decimal(12, 2)
+  discount_total             Decimal                      @default(0) @db.Decimal(12, 2)
+  tax_total                  Decimal                      @default(0) @db.Decimal(12, 2)
+  grand_total                Decimal                      @default(0) @db.Decimal(12, 2)
+  paid_total                 Decimal                      @default(0) @db.Decimal(12, 2)
+  balance_due                Decimal                      @default(0) @db.Decimal(12, 2)
+  currency                   String                       @default("INR") @db.VarChar(10)
+  price_version              String?                      @db.VarChar(50)
+  notes                      String?
+  created_by                 String?                      @db.VarChar(100)
+  created_at                 DateTime                     @default(now()) @db.Timestamp(6)
+  updated_at                 DateTime                     @default(now()) @db.Timestamp(6)
+  finalized_at               DateTime?                    @db.Timestamp(6)
+  cancelled_reason           String?
+  billing_bill_item          billing_bill_item[]
+  billing_payment_allocation billing_payment_allocation[]
+  billing_refund             billing_refund[]
+
+  @@index([admission_id])
+  @@index([appointment_id])
+  @@index([branch_id, created_at])
+  @@index([patient_id, status])
+}
+
+model billing_bill_item {
+  id                  BigInt               @id @default(autoincrement())
+  bill_item_id        String               @unique @db.VarChar(100)
+  bill_id             String               @db.VarChar(100)
+  tariff_item_id      String?              @db.VarChar(100)
+  item_code           String?              @db.VarChar(50)
+  category            String?              @db.VarChar(100)
+  description         String               @db.VarChar(300)
+  source_type         String?              @db.VarChar(50)
+  source_ref_id       String?              @db.VarChar(100)
+  service_date        DateTime             @default(now()) @db.Date
+  qty                 Decimal              @default(1) @db.Decimal(10, 2)
+  unit_price          Decimal              @default(0) @db.Decimal(12, 2)
+  gross_amount        Decimal              @default(0) @db.Decimal(12, 2)
+  discount_amount     Decimal              @default(0) @db.Decimal(12, 2)
+  discount_reason     String?
+  tax_rate            Decimal              @default(0) @db.Decimal(5, 2)
+  tax_amount          Decimal              @default(0) @db.Decimal(12, 2)
+  net_amount          Decimal              @default(0) @db.Decimal(12, 2)
+  status              String               @default("ACTIVE") @db.VarChar(30)
+  idempotency_key     String?              @unique @db.VarChar(200)
+  posted_by           String?              @db.VarChar(100)
+  posted_at           DateTime             @default(now()) @db.Timestamp(6)
+  billing_bill        billing_bill         @relation(fields: [bill_id], references: [bill_id], onDelete: Cascade, onUpdate: NoAction)
+  billing_tariff_item billing_tariff_item? @relation(fields: [tariff_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([bill_id])
+  @@index([source_type, source_ref_id])
+}
+
+model billing_charge_rule {
+  id                  BigInt              @id @default(autoincrement())
+  rule_id             String              @unique @db.VarChar(100)
+  rule_key            String              @db.VarChar(100)
+  name                String              @db.VarChar(200)
+  branch_id           String?             @db.VarChar(100)
+  tariff_item_id      String              @db.VarChar(100)
+  qty                 Int                 @default(1)
+  auto_post           Boolean             @default(true)
+  payment_policy      String              @default("FLEXIBLE") @db.VarChar(30)
+  is_active           Boolean             @default(true)
+  created_at          DateTime            @default(now()) @db.Timestamp(6)
+  updated_at          DateTime            @default(now()) @db.Timestamp(6)
+  billing_tariff_item billing_tariff_item @relation(fields: [tariff_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([rule_key, branch_id])
+  @@index([branch_id])
+}
+
+model billing_chemo_delivery_rule {
+  id                  BigInt              @id @default(autoincrement())
+  rule_id             String              @unique @db.VarChar(100)
+  branch_id           String?             @db.VarChar(100)
+  patient_type        String              @db.VarChar(30)
+  bed_class           String?             @db.VarChar(50)
+  stay_type           String              @db.VarChar(30)
+  tariff_item_id      String              @db.VarChar(100)
+  is_active           Boolean             @default(true)
+  created_at          DateTime            @default(now()) @db.Timestamp(6)
+  updated_at          DateTime            @default(now()) @db.Timestamp(6)
+  billing_tariff_item billing_tariff_item @relation(fields: [tariff_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([branch_id, patient_type, bed_class, stay_type])
+}
+
+model billing_discount_policy {
+  id              BigInt   @id @default(autoincrement())
+  policy_id       String   @unique @db.VarChar(100)
+  role_type       String   @unique @db.VarChar(100)
+  max_percent     Decimal? @db.Decimal(5, 2)
+  max_amount      Decimal? @db.Decimal(12, 2)
+  requires_reason Boolean  @default(true)
+  is_active       Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamp(6)
+  updated_at      DateTime @default(now()) @db.Timestamp(6)
+}
+
+model billing_doctor_fee {
+  id                  BigInt              @id @default(autoincrement())
+  doctor_fee_id       String              @unique @db.VarChar(100)
+  employee_id         String?             @db.VarChar(100)
+  branch_id           String?             @db.VarChar(100)
+  service_type        String              @db.VarChar(50)
+  visit_type          String              @db.VarChar(50)
+  tariff_item_id      String              @db.VarChar(100)
+  effective_from      DateTime            @default(now()) @db.Timestamp(6)
+  effective_to        DateTime?           @db.Timestamp(6)
+  is_active           Boolean             @default(true)
+  created_at          DateTime            @default(now()) @db.Timestamp(6)
+  updated_at          DateTime            @default(now()) @db.Timestamp(6)
+  billing_tariff_item billing_tariff_item @relation(fields: [tariff_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([branch_id])
+  @@index([service_type, visit_type])
+}
+
+model billing_invoice_settings {
+  id               BigInt   @id @default(autoincrement())
+  setting_id       String   @unique @db.VarChar(100)
+  branch_id        String?  @unique @db.VarChar(100)
+  hospital_name    String   @default("Demo Hospital & Research Centre") @db.VarChar(200)
+  hospital_address String?  @db.VarChar(500)
+  hospital_phone   String?  @db.VarChar(100)
+  hospital_email   String?  @db.VarChar(150)
+  logo_url         String?  @db.VarChar(500)
+  gstin            String?  @db.VarChar(50)
+  invoice_prefix   String   @default("INV") @db.VarChar(20)
+  receipt_prefix   String   @default("RCP") @db.VarChar(20)
+  refund_prefix    String   @default("REF") @db.VarChar(20)
+  number_format    String   @default("INV/{branch_code}/{FY}/{seq}") @db.VarChar(200)
+  terms            String?
+  footer_note      String?
+  currency         String   @default("INR") @db.VarChar(10)
+  is_active        Boolean  @default(true)
+  created_at       DateTime @default(now()) @db.Timestamp(6)
+  updated_at       DateTime @default(now()) @db.Timestamp(6)
+}
+
+model billing_ledger_entry {
+  id             BigInt   @id @default(autoincrement())
+  entry_id       String   @unique @db.VarChar(100)
+  patient_id     String   @db.VarChar(100)
+  branch_id      String   @db.VarChar(100)
+  entry_type     String   @db.VarChar(20)
+  reference_type String   @db.VarChar(50)
+  reference_id   String   @db.VarChar(100)
+  amount         Decimal  @db.Decimal(12, 2)
+  balance_after  Decimal  @db.Decimal(12, 2)
+  notes          String?
+  created_by     String?  @db.VarChar(100)
+  created_at     DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([branch_id, created_at])
+  @@index([patient_id, created_at])
+}
+
+model billing_package_item {
+  id                                                                                     BigInt              @id @default(autoincrement())
+  package_item_id                                                                        String              @unique @db.VarChar(100)
+  package_tariff_item_id                                                                 String              @db.VarChar(100)
+  component_tariff_item_id                                                               String              @db.VarChar(100)
+  qty                                                                                    Int                 @default(1)
+  is_active                                                                              Boolean             @default(true)
+  billing_tariff_item_billing_package_item_component_tariff_item_idTobilling_tariff_item billing_tariff_item @relation("billing_package_item_component_tariff_item_idTobilling_tariff_item", fields: [component_tariff_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+  billing_tariff_item_billing_package_item_package_tariff_item_idTobilling_tariff_item   billing_tariff_item @relation("billing_package_item_package_tariff_item_idTobilling_tariff_item", fields: [package_tariff_item_id], references: [tariff_item_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([package_tariff_item_id, component_tariff_item_id])
+}
+
+model billing_payment {
+  id                         BigInt                       @id @default(autoincrement())
+  payment_id                 String                       @unique @db.VarChar(100)
+  receipt_no                 String                       @unique @db.VarChar(100)
+  patient_id                 String                       @db.VarChar(100)
+  branch_id                  String                       @db.VarChar(100)
+  amount                     Decimal                      @db.Decimal(12, 2)
+  mode                       String                       @db.VarChar(30)
+  reference_no               String?                      @db.VarChar(150)
+  received_at                DateTime                     @default(now()) @db.Timestamp(6)
+  received_by                String?                      @db.VarChar(100)
+  status                     String                       @default("SUCCESS") @db.VarChar(30)
+  notes                      String?
+  reversed_by                String?                      @db.VarChar(100)
+  reversed_at                DateTime?                    @db.Timestamp(6)
+  reversal_reason            String?
+  billing_payment_allocation billing_payment_allocation[]
+  billing_refund             billing_refund[]
+
+  @@index([branch_id, received_at])
+  @@index([patient_id, received_at])
+}
+
+model billing_payment_allocation {
+  id              BigInt          @id @default(autoincrement())
+  allocation_id   String          @unique @db.VarChar(100)
+  payment_id      String          @db.VarChar(100)
+  bill_id         String          @db.VarChar(100)
+  amount          Decimal         @db.Decimal(12, 2)
+  created_at      DateTime        @default(now()) @db.Timestamp(6)
+  billing_bill    billing_bill    @relation(fields: [bill_id], references: [bill_id], onDelete: NoAction, onUpdate: NoAction)
+  billing_payment billing_payment @relation(fields: [payment_id], references: [payment_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([bill_id])
+}
+
+model billing_refund {
+  id              BigInt           @id @default(autoincrement())
+  refund_id       String           @unique @db.VarChar(100)
+  refund_no       String           @unique @db.VarChar(100)
+  bill_id         String?          @db.VarChar(100)
+  payment_id      String?          @db.VarChar(100)
+  patient_id      String           @db.VarChar(100)
+  branch_id       String           @db.VarChar(100)
+  amount          Decimal          @db.Decimal(12, 2)
+  mode            String           @db.VarChar(30)
+  reason          String
+  status          String           @default("PROCESSED") @db.VarChar(30)
+  approved_by     String?          @db.VarChar(100)
+  processed_by    String?          @db.VarChar(100)
+  processed_at    DateTime         @default(now()) @db.Timestamp(6)
+  billing_bill    billing_bill?    @relation(fields: [bill_id], references: [bill_id], onDelete: NoAction, onUpdate: NoAction)
+  billing_payment billing_payment? @relation(fields: [payment_id], references: [payment_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([patient_id])
+}
+
+model billing_room_charge_rule {
+  id                                                                                 BigInt               @id @default(autoincrement())
+  rule_id                                                                            String               @unique @db.VarChar(100)
+  branch_id                                                                          String?              @db.VarChar(100)
+  room_category                                                                      String               @db.VarChar(100)
+  ward_type                                                                          String?              @db.VarChar(100)
+  bed_type                                                                           String?              @db.VarChar(100)
+  full_day_item_id                                                                   String               @db.VarChar(100)
+  half_day_item_id                                                                   String?              @db.VarChar(100)
+  is_active                                                                          Boolean              @default(true)
+  created_at                                                                         DateTime             @default(now()) @db.Timestamp(6)
+  updated_at                                                                         DateTime             @default(now()) @db.Timestamp(6)
+  billing_tariff_item_billing_room_charge_rule_full_day_item_idTobilling_tariff_item billing_tariff_item  @relation("billing_room_charge_rule_full_day_item_idTobilling_tariff_item", fields: [full_day_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+  billing_tariff_item_billing_room_charge_rule_half_day_item_idTobilling_tariff_item billing_tariff_item? @relation("billing_room_charge_rule_half_day_item_idTobilling_tariff_item", fields: [half_day_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([branch_id, room_category])
+  @@index([branch_id])
+}
+
+model billing_tariff_item {
+  id                                                                                      BigInt                        @id @default(autoincrement())
+  tariff_item_id                                                                          String                        @unique @db.VarChar(100)
+  code                                                                                    String                        @unique @db.VarChar(50)
+  name                                                                                    String                        @db.VarChar(200)
+  original_name                                                                           String?                       @db.VarChar(300)
+  category                                                                                String                        @db.VarChar(100)
+  item_type                                                                               String                        @default("SERVICE") @db.VarChar(50)
+  default_rate                                                                            Decimal                       @default(0) @db.Decimal(12, 2)
+  variable_amount                                                                         Boolean                       @default(false)
+  vendor                                                                                  String?                       @db.VarChar(150)
+  vendor_cost                                                                             Decimal?                      @db.Decimal(12, 2)
+  is_active                                                                               Boolean                       @default(true)
+  review_status                                                                           String                        @default("OK") @db.VarChar(30)
+  review_note                                                                             String?
+  is_package                                                                              Boolean                       @default(false)
+  procedure_group                                                                         String?                       @db.VarChar(100)
+  payment_policy                                                                          String                        @default("FLEXIBLE") @db.VarChar(30)
+  effective_from                                                                          DateTime                      @default(now()) @db.Timestamp(6)
+  effective_to                                                                            DateTime?                     @db.Timestamp(6)
+  created_by                                                                              String?                       @db.VarChar(100)
+  created_at                                                                              DateTime                      @default(now()) @db.Timestamp(6)
+  updated_at                                                                              DateTime                      @default(now()) @db.Timestamp(6)
+  billing_bill_item                                                                       billing_bill_item[]
+  billing_charge_rule                                                                     billing_charge_rule[]
+  billing_chemo_delivery_rule                                                             billing_chemo_delivery_rule[]
+  billing_doctor_fee                                                                      billing_doctor_fee[]
+  billing_package_item_billing_package_item_component_tariff_item_idTobilling_tariff_item billing_package_item[]        @relation("billing_package_item_component_tariff_item_idTobilling_tariff_item")
+  billing_package_item_billing_package_item_package_tariff_item_idTobilling_tariff_item   billing_package_item[]        @relation("billing_package_item_package_tariff_item_idTobilling_tariff_item")
+  billing_room_charge_rule_billing_room_charge_rule_full_day_item_idTobilling_tariff_item billing_room_charge_rule[]    @relation("billing_room_charge_rule_full_day_item_idTobilling_tariff_item")
+  billing_room_charge_rule_billing_room_charge_rule_half_day_item_idTobilling_tariff_item billing_room_charge_rule[]    @relation("billing_room_charge_rule_half_day_item_idTobilling_tariff_item")
+  billing_tariff_price                                                                    billing_tariff_price[]
+  service_order_item                                                                      service_order_item[]
+
+  @@index([category])
+  @@index([is_active])
+  @@index([review_status])
+}
+
+model billing_tariff_price {
+  id                  BigInt              @id @default(autoincrement())
+  price_id            String              @unique @db.VarChar(100)
+  tariff_item_id      String              @db.VarChar(100)
+  branch_id           String?             @db.VarChar(100)
+  rate                Decimal             @db.Decimal(12, 2)
+  vendor_cost         Decimal?            @db.Decimal(12, 2)
+  effective_from      DateTime            @default(now()) @db.Timestamp(6)
+  effective_to        DateTime?           @db.Timestamp(6)
+  is_active           Boolean             @default(true)
+  created_by          String?             @db.VarChar(100)
+  created_at          DateTime            @default(now()) @db.Timestamp(6)
+  billing_tariff_item billing_tariff_item @relation(fields: [tariff_item_id], references: [tariff_item_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([branch_id])
+  @@index([tariff_item_id, branch_id])
+}
+
+model service_order {
+  id                 BigInt               @id @default(autoincrement())
+  service_order_id   String               @unique @db.VarChar(100)
+  order_no           String               @unique @db.VarChar(100)
+  patient_id         String               @db.VarChar(100)
+  branch_id          String               @db.VarChar(100)
+  appointment_id     String?              @db.VarChar(100)
+  encounter_no       String?              @db.VarChar(100)
+  doctor_employee_id String?              @db.VarChar(100)
+  order_type         String               @db.VarChar(30)
+  status             String               @default("ORDERED") @db.VarChar(30)
+  payment_timing     String               @default("POSTPAID") @db.VarChar(20)
+  scheduled_date     DateTime?            @db.Date
+  consent_status     String?              @db.VarChar(30)
+  notes              String?
+  created_by         String?              @db.VarChar(100)
+  created_at         DateTime             @default(now()) @db.Timestamp(6)
+  updated_at         DateTime             @default(now()) @db.Timestamp(6)
+  service_order_item service_order_item[]
+
+  @@index([branch_id, created_at])
+  @@index([patient_id, status])
+}
+
+model service_order_item {
+  id                    BigInt              @id @default(autoincrement())
+  service_order_item_id String              @unique @db.VarChar(100)
+  service_order_id      String              @db.VarChar(100)
+  tariff_item_id        String              @db.VarChar(100)
+  qty                   Decimal             @default(1) @db.Decimal(10, 2)
+  unit_price            Decimal             @default(0) @db.Decimal(12, 2)
+  net_amount            Decimal             @default(0) @db.Decimal(12, 2)
+  status                String              @default("ORDERED") @db.VarChar(30)
+  executed_at           DateTime?           @db.Timestamp(6)
+  executed_by           String?             @db.VarChar(100)
+  notes                 String?
+  service_order         service_order       @relation(fields: [service_order_id], references: [service_order_id], onDelete: Cascade, onUpdate: NoAction)
+  billing_tariff_item   billing_tariff_item @relation(fields: [tariff_item_id], references: [tariff_item_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([service_order_id])
 }
 
 enum DoctorScheduleChangeMode {

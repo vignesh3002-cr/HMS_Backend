@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { qualificationMasterService } from "./qualification-master.service";
@@ -23,10 +24,7 @@ export class QualificationMasterController {
         data: qualification,
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -50,10 +48,7 @@ export class QualificationMasterController {
         data: result,
       });
     } catch (error: any) {
-      return res.status(500).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 500);
     }
   }
 
@@ -68,10 +63,7 @@ export class QualificationMasterController {
         data: qualification,
       });
     } catch (error: any) {
-      return res.status(404).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 404);
     }
   }
 
@@ -97,10 +89,7 @@ export class QualificationMasterController {
         data: qualification,
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -113,10 +102,7 @@ export class QualificationMasterController {
         message: "Qualification deleted successfully",
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
   async getByDesignation(req: Request, res: Response) {
@@ -132,10 +118,7 @@ export class QualificationMasterController {
       data: qualifications,
     });
   } catch (error: any) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    return handleControllerError(res, error, 500);
   }
   
 }

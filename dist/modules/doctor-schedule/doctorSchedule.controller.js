@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.doctorScheduleController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const doctorSchedule_service_1 = require("./doctorSchedule.service");
 class DoctorScheduleController {
     /**
@@ -345,10 +346,7 @@ class DoctorScheduleController {
         }
         catch (error) {
             console.error("Get all active schedules error:", error);
-            res.status(500).json({
-                success: false,
-                message: error.message || "Failed to fetch active doctor schedules"
-            });
+            (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
 }

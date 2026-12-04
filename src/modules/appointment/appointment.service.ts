@@ -2067,7 +2067,7 @@ export class AppointmentService {
                         const capacityMinutes = pEnd - pStart;
 
                         const isPast = isToday && (pEnd <= nowMinutes);
-                        const baselineStart = isToday ? Math.max(pStart, nowMinutes) : pStart;
+                        const baselineStart = pStart;
 
                         const {
                             candidateStart,
@@ -2094,13 +2094,11 @@ export class AppointmentService {
                         const timeStr = `${String(startH).padStart(2, "0")}:${String(startM).padStart(2, "0")}`;
                         const endTimeStr = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
 
-                        const displayStart = (isToday && isAvailable) ? Math.max(normStart, candidateStart % 1440) : normStart;
-
                         const dateOffset = Math.floor(pStart / 1440);
                         const slotDate = formatDateOnly(addDays(appointmentDate, dateOffset));
                         const isNextDay = dateOffset > 0;
 
-                        const label = `${formatMinutesTo12Hour(displayStart)} - ${formatMinutesTo12Hour(normEnd)}${isNextDay ? " (+1 day)" : ""}`;
+                        const label = `${formatMinutesTo12Hour(normStart)} - ${formatMinutesTo12Hour(normEnd)}${isNextDay ? " (+1 day)" : ""}`;
                         const estimatedStartLabel = formatMinutesTo12Hour(candidateStart % 1440);
 
                         const phaseNumber = globalPhaseCounter++;
@@ -2717,9 +2715,6 @@ export class AppointmentService {
                 }
 
                 let targetStartMin = currentMinutes;
-                if (isToday) {
-                    targetStartMin = Math.max(targetStartMin, nowMinutes);
-                }
                 // Never pull non-overlapping appointments earlier into vacant gaps
                 const newStartMin = Math.max(currentApptMin, targetStartMin);
                 if (newStartMin !== currentApptMin) {

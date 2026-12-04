@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../../middleware/error.middleware";
 import { NextFunction, Request, RequestHandler, Response, Router } from "express";
 import prisma from "../../../config/prisma";
 import { authenticate } from "../../auth/auth.middleware";
@@ -45,7 +46,7 @@ const branchAccess = (
             }
             next();
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     };
 };

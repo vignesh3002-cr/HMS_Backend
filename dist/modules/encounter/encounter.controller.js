@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EncounterController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const encounter_service_1 = require("./encounter.service");
 const service = new encounter_service_1.EncounterService();
@@ -24,10 +25,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async createIpdEncounter(req, res) {
@@ -49,10 +47,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getEncounters(req, res) {
@@ -88,10 +83,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getCheckedInPatientsToday(req, res) {
@@ -104,10 +96,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getEncounterByNumber(req, res) {
@@ -120,10 +109,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async getEncounterByAppointment(req, res) {
@@ -138,10 +124,7 @@ class EncounterController {
         }
         catch (error) {
             const status = error?.status === 404 || error?.status === 403 ? error.status : 500;
-            return res.status(status).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getLatestPatientEncounters(req, res) {
@@ -166,10 +149,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async updateEncounter(req, res) {
@@ -193,10 +173,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async closeEncounter(req, res) {
@@ -210,10 +187,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateVitalsLogEntry(req, res) {
@@ -231,10 +205,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deleteVitalsLogEntry(req, res) {
@@ -249,10 +220,7 @@ class EncounterController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

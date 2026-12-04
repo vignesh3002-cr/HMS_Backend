@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.exportEmployees = exportEmployees;
 exports.exportPatients = exportPatients;
 exports.exportAppointments = exportAppointments;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const export_service_1 = require("./export.service");
 const dateStamp = () => {
     const d = new Date();
@@ -24,7 +25,7 @@ async function exportEmployees(req, res) {
         sendCsv(res, `employees-${dateStamp()}.csv`, csv);
     }
     catch (error) {
-        res.status(400).json({ success: false, message: error.message });
+        return (0, error_middleware_1.handleControllerError)(res, error, 400);
     }
 }
 async function exportPatients(req, res) {
@@ -35,7 +36,7 @@ async function exportPatients(req, res) {
         sendCsv(res, `patients-${dateStamp()}.csv`, csv);
     }
     catch (error) {
-        res.status(400).json({ success: false, message: error.message });
+        return (0, error_middleware_1.handleControllerError)(res, error, 400);
     }
 }
 async function exportAppointments(req, res) {
@@ -48,6 +49,6 @@ async function exportAppointments(req, res) {
         sendCsv(res, `appointments-${dateStamp()}.csv`, csv);
     }
     catch (error) {
-        res.status(400).json({ success: false, message: error.message });
+        return (0, error_middleware_1.handleControllerError)(res, error, 400);
     }
 }

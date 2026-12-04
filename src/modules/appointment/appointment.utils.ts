@@ -213,23 +213,40 @@ export function computeHourIndexAndRange(
     apptMinutes: number,
     schedules: Array<{ start_time?: Date | string | null; end_time?: Date | string | null }>
 ): { hourIndex: number; hourStartMinutes: number; hourEndMinutes: number } {
-    // The slot prefix is the appointment's clock hour in 24-hour form
-    // (e.g. 9 AM -> "9A", 9 PM -> "21A"). Using the real clock hour keeps
-    // every hour distinct, so two different hours can never share a prefix,
-    // and the prefix stays anchored to the start time even when a
-    // consultation spills into the next hour.
-    //
-    // `schedules` is kept in the signature for backward compatibility with
-    // existing callers, but the prefix no longer depends on cumulative shift
-    // ordering (which collided when shifts had gaps or overlapped).
-    void schedules;
+    const normalizedSchedules = schedules
+        .filter((s) => s.start_time != null && s.end_time != null)
+        .map((s) => {
+            const start = parseTimeToMinutes(s.start_time);
+            let end = parseTimeToMinutes(s.end_time);
+            if (end <= start) {
+                end += 1440;
+            }
+            return { start, end };
+        })
+        .sort((a, b) => a.start - b.start);
 
-    const clockHour = Math.floor(apptMinutes / 60) % 24;
+    let hourCounter = 0;
+    for (const sched of normalizedSchedules) {
+        for (let hStart = sched.start; hStart < sched.end; hStart += 60) {
+            hourCounter++;
+            const hEnd = Math.min(hStart + 60, sched.end);
+            const matchesDirect = apptMinutes >= hStart && apptMinutes < hEnd;
+            const matchesOvernight = hEnd > 1440 && apptMinutes + 1440 >= hStart && apptMinutes + 1440 < hEnd;
+            if (matchesDirect || matchesOvernight) {
+                return {
+                    hourIndex: hourCounter,
+                    hourStartMinutes: hStart,
+                    hourEndMinutes: hEnd
+                };
+            }
+        }
+    }
 
+    const fallbackStart = Math.floor(apptMinutes / 60) * 60;
     return {
-        hourIndex: clockHour,
-        hourStartMinutes: clockHour * 60,
-        hourEndMinutes: clockHour * 60 + 60
+        hourIndex: 1,
+        hourStartMinutes: fallbackStart,
+        hourEndMinutes: fallbackStart + 60
     };
 }
 
@@ -355,10 +372,6 @@ export function computeSandwichPlan(params: {
             }
         }
         insertStartMin = lastFinishedEnd;
-    }
-
-    if (isToday) {
-        insertStartMin = Math.max(insertStartMin, nowMinutes);
     }
 
     const sandwichedStartMin = insertStartMin;
@@ -518,7 +531,7 @@ export function resolveAppointmentSlotInShift(params: {
         }
     }
 
-    const baselineStart = isToday ? Math.max(blockStartMinutes, nowMinutes) : blockStartMinutes;
+    const baselineStart = blockStartMinutes;
 
     const {
         candidateStart: calculatedStartMinutes,

@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Response } from "express";
 import { AuthRequest } from "../auth/auth.middleware";
 import { PatientPortalService } from "./patient-portal.service";
@@ -30,10 +31,7 @@ export class PatientPortalController {
         data,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to load appointments",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -46,10 +44,7 @@ export class PatientPortalController {
         data,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to load lab reports",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -62,10 +57,7 @@ export class PatientPortalController {
         data,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to load prescriptions",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -78,10 +70,7 @@ export class PatientPortalController {
         data,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to load vitals history",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -94,10 +83,7 @@ export class PatientPortalController {
         data,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to load allergies",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -110,10 +96,7 @@ export class PatientPortalController {
         data,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to load chemotherapy plans",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -125,10 +108,7 @@ export class PatientPortalController {
         data: branches,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to fetch branches",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -141,10 +121,7 @@ export class PatientPortalController {
         data: departments,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to fetch departments",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -158,10 +135,7 @@ export class PatientPortalController {
         data: doctors,
       });
     } catch (err: any) {
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to fetch doctors",
-      });
+      return handleControllerError(res, err, 500);
     }
   }
 
@@ -184,10 +158,7 @@ export class PatientPortalController {
         data: slotsResult,
       });
     } catch (err: any) {
-      return res.status(400).json({
-        success: false,
-        message: err.message || "Failed to fetch available slots",
-      });
+      return handleControllerError(res, err, 400);
     }
   }
 
@@ -201,10 +172,7 @@ export class PatientPortalController {
         data: appointment,
       });
     } catch (err: any) {
-      return res.status(400).json({
-        success: false,
-        message: err.message || "Failed to book appointment",
-      });
+      return handleControllerError(res, err, 400);
     }
   }
 
@@ -220,10 +188,7 @@ export class PatientPortalController {
         data: cancelled,
       });
     } catch (err: any) {
-      return res.status(400).json({
-        success: false,
-        message: err.message || "Failed to cancel appointment",
-      });
+      return handleControllerError(res, err, 400);
     }
   }
 
@@ -243,10 +208,7 @@ export class PatientPortalController {
         data: updated,
       });
     } catch (err: any) {
-      return res.status(400).json({
-        success: false,
-        message: err.message || "Failed to reschedule appointment",
-      });
+      return handleControllerError(res, err, 400);
     }
   }
 }

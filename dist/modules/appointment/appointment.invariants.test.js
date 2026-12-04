@@ -9,22 +9,29 @@ const daySchedules = [
     { start_time: (0, appointment_utils_1.timeStringToDate)("09:00"), end_time: (0, appointment_utils_1.timeStringToDate)("13:00") }, // Morning shift
     { start_time: (0, appointment_utils_1.timeStringToDate)("22:00"), end_time: (0, appointment_utils_1.timeStringToDate)("23:00") } // Evening shift
 ];
-// 1. Clock-hour prefixes (24-hour form): 9:15 AM -> "9A", 10 PM -> "22B"
+// 1. 1-based working-hour slot prefixes: 9:15 AM -> "1A", 10 PM (5th hour) -> "5B", 7 PM-8 PM (10th hour) -> "10A"
 {
     const h1 = (0, appointment_utils_1.computeHourIndexAndRange)(9 * 60 + 15, daySchedules);
-    strict_1.default.equal(h1.hourIndex, 9);
-    strict_1.default.equal((0, appointment_utils_1.formatHourSlotToken)(h1.hourIndex, 0), "9A");
+    strict_1.default.equal(h1.hourIndex, 1);
+    strict_1.default.equal((0, appointment_utils_1.formatHourSlotToken)(h1.hourIndex, 0), "1A");
     const h5 = (0, appointment_utils_1.computeHourIndexAndRange)(22 * 60, daySchedules);
-    strict_1.default.equal(h5.hourIndex, 22);
-    strict_1.default.equal((0, appointment_utils_1.formatHourSlotToken)(h5.hourIndex, 1), "22B");
+    strict_1.default.equal(h5.hourIndex, 5);
+    strict_1.default.equal((0, appointment_utils_1.formatHourSlotToken)(h5.hourIndex, 1), "5B");
+    const fullDaySchedules = [
+        { start_time: (0, appointment_utils_1.timeStringToDate)("09:00"), end_time: (0, appointment_utils_1.timeStringToDate)("13:00") }, // Hours 1-4
+        { start_time: (0, appointment_utils_1.timeStringToDate)("14:00"), end_time: (0, appointment_utils_1.timeStringToDate)("20:00") } // Hours 5-10 (7 PM-8 PM = 10th)
+    ];
+    const h10 = (0, appointment_utils_1.computeHourIndexAndRange)(19 * 60, fullDaySchedules);
+    strict_1.default.equal(h10.hourIndex, 10);
+    strict_1.default.equal((0, appointment_utils_1.formatHourSlotToken)(h10.hourIndex, 0), "10A");
 }
-// 2. Cross-hour boundary: the start time anchors the prefix (11:40 -> "11", 12:20 -> "12")
+// 2. Cross-hour boundary: the start time anchors the prefix (11:40 -> "3", 12:20 -> "4")
 {
     const h1140 = (0, appointment_utils_1.computeHourIndexAndRange)(11 * 60 + 40, daySchedules);
     const h1220 = (0, appointment_utils_1.computeHourIndexAndRange)(12 * 60 + 20, daySchedules);
-    strict_1.default.equal(h1140.hourIndex, 11);
-    strict_1.default.equal(h1220.hourIndex, 12);
-    strict_1.default.equal((0, appointment_utils_1.formatHourSlotToken)(h1220.hourIndex, 0), "12A");
+    strict_1.default.equal(h1140.hourIndex, 3);
+    strict_1.default.equal(h1220.hourIndex, 4);
+    strict_1.default.equal((0, appointment_utils_1.formatHourSlotToken)(h1220.hourIndex, 0), "4A");
 }
 // 3. Earliest-gap finder detects 10:00-10:40 PM (40m) gap before 22B at 10:40 PM
 {
@@ -49,39 +56,39 @@ const daySchedules = [
 {
     const plan = (0, appointment_utils_1.computeSandwichPlan)({
         targetDuration: 20,
-        targetToken: "22A",
+        targetToken: "5A",
         shiftStartMin: 22 * 60,
         isToday: false,
         nowMinutes: 0,
         insertAfterId: "APT_5A",
         shiftActiveAppts: [
-            { appointment_id: "APT_5A", startMin: 22 * 60, duration: 20, status: "SCHEDULED", token_number: "22A" },
-            { appointment_id: "APT_5B", startMin: 22 * 60 + 40, duration: 20, status: "SCHEDULED", token_number: "22B" }
+            { appointment_id: "APT_5A", startMin: 22 * 60, duration: 20, status: "SCHEDULED", token_number: "5A" },
+            { appointment_id: "APT_5B", startMin: 22 * 60 + 40, duration: 20, status: "SCHEDULED", token_number: "5B" }
         ],
         daySchedules
     });
-    strict_1.default.equal(plan.sandwichedStartMin, 22 * 60 + 20, "Sandwiched placed right after 22A at 22:20");
-    strict_1.default.equal(plan.sandwichedToken, "22A-1", "Chronological sub-token 22A-1 between 22A and 22B");
-    strict_1.default.equal(plan.downstreamUpdates.length, 0, "22B at 22:40 does not overlap 22:20-22:40, so untouched");
+    strict_1.default.equal(plan.sandwichedStartMin, 22 * 60 + 20, "Sandwiched placed right after 5A at 22:20");
+    strict_1.default.equal(plan.sandwichedToken, "5A-1", "Chronological sub-token 5A-1 between 5A and 5B");
+    strict_1.default.equal(plan.downstreamUpdates.length, 0, "5B at 22:40 does not overlap 22:20-22:40, so untouched");
 }
-// 6. Sandwich collision-only ripple-push (when 22B is at 22:20, only 22B shifts to 22:40; later 23:10 is not pulled earlier)
+// 6. Sandwich collision-only ripple-push (when 5B is at 22:20, only 5B shifts to 22:40; later 23:10 is not pulled earlier)
 {
     const planCollision = (0, appointment_utils_1.computeSandwichPlan)({
         targetDuration: 20,
-        targetToken: "22A",
+        targetToken: "5A",
         shiftStartMin: 22 * 60,
-        isToday: false,
-        nowMinutes: 0,
+        isToday: true,
+        nowMinutes: 22 * 60 + 35,
         insertAfterId: "APT_5A",
         shiftActiveAppts: [
-            { appointment_id: "APT_5A", startMin: 22 * 60, duration: 20, status: "SCHEDULED", token_number: "22A" },
-            { appointment_id: "APT_5B", startMin: 22 * 60 + 20, duration: 20, status: "SCHEDULED", token_number: "22B" },
-            { appointment_id: "APT_5C", startMin: 23 * 60 + 10, duration: 20, status: "SCHEDULED", token_number: "23A" }
+            { appointment_id: "APT_5A", startMin: 22 * 60, duration: 20, status: "SCHEDULED", token_number: "5A" },
+            { appointment_id: "APT_5B", startMin: 22 * 60 + 20, duration: 20, status: "SCHEDULED", token_number: "5B" },
+            { appointment_id: "APT_5C", startMin: 23 * 60 + 10, duration: 20, status: "SCHEDULED", token_number: "6A" }
         ],
         daySchedules
     });
-    strict_1.default.equal(planCollision.sandwichedStartMin, 22 * 60 + 20);
-    strict_1.default.equal(planCollision.sandwichedToken, "22A-1");
+    strict_1.default.equal(planCollision.sandwichedStartMin, 22 * 60 + 20, "Sandwiched uses destined time 22:20, not nowMinutes");
+    strict_1.default.equal(planCollision.sandwichedToken, "5A-1");
     strict_1.default.equal(planCollision.downstreamUpdates.length, 1, "Only overlapping APT_5B shifts; APT_5C at 23:10 is not pulled earlier");
     strict_1.default.equal(planCollision.downstreamUpdates[0].appointment_id, "APT_5B");
     strict_1.default.equal(planCollision.downstreamUpdates[0].newStartMin, 22 * 60 + 40);

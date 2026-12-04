@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { permissionService } from "./permission.service";
 
@@ -7,7 +8,7 @@ export class PermissionController {
       const matrix = await permissionService.getPermissionMatrix();
       return res.json({ success: true, data: matrix });
     } catch (error: any) {
-      return res.status(500).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 500);
     }
   }
 
@@ -23,7 +24,7 @@ export class PermissionController {
       await permissionService.grantPermission(role_type, permission_key, userId);
       return res.json({ success: true, message: "Permission granted" });
     } catch (error: any) {
-      return res.status(400).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -39,7 +40,7 @@ export class PermissionController {
       await permissionService.revokePermission(role_type, permission_key, userId);
       return res.json({ success: true, message: "Permission revoked" });
     } catch (error: any) {
-      return res.status(400).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -61,7 +62,7 @@ export class PermissionController {
       await permissionService.bulkUpdatePermissions(updates, userId);
       return res.json({ success: true, message: "Permissions updated" });
     } catch (error: any) {
-      return res.status(400).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -75,7 +76,7 @@ export class PermissionController {
       const permissions = await permissionService.getUserPermissions(userId);
       return res.json({ success: true, data: permissions });
     } catch (error: any) {
-      return res.status(500).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 500);
     }
   }
 
@@ -89,7 +90,7 @@ export class PermissionController {
       );
       return res.json({ success: true, data: logs });
     } catch (error: any) {
-      return res.status(500).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 500);
     }
   }
 }

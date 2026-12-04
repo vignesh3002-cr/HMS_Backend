@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PermissionController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const permission_service_1 = require("./permission.service");
 class PermissionController {
     async getMatrix(req, res) {
@@ -9,7 +10,7 @@ class PermissionController {
             return res.json({ success: true, data: matrix });
         }
         catch (error) {
-            return res.status(500).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async grantPermission(req, res) {
@@ -23,7 +24,7 @@ class PermissionController {
             return res.json({ success: true, message: "Permission granted" });
         }
         catch (error) {
-            return res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async revokePermission(req, res) {
@@ -37,7 +38,7 @@ class PermissionController {
             return res.json({ success: true, message: "Permission revoked" });
         }
         catch (error) {
-            return res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async bulkUpdatePermissions(req, res) {
@@ -56,7 +57,7 @@ class PermissionController {
             return res.json({ success: true, message: "Permissions updated" });
         }
         catch (error) {
-            return res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getMyPermissions(req, res) {
@@ -69,7 +70,7 @@ class PermissionController {
             return res.json({ success: true, data: permissions });
         }
         catch (error) {
-            return res.status(500).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getAuditLog(req, res) {
@@ -79,7 +80,7 @@ class PermissionController {
             return res.json({ success: true, data: logs });
         }
         catch (error) {
-            return res.status(500).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
 }

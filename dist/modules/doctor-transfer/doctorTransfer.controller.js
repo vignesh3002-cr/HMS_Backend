@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DoctorTransferController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const doctorTransfer_service_1 = require("./doctorTransfer.service");
 const service = new doctorTransfer_service_1.DoctorTransferService();
@@ -30,10 +31,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async confirmTransfer(req, res) {
@@ -54,10 +52,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getFutureAppointments(req, res) {
@@ -70,10 +65,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getPendingTransfer(req, res) {
@@ -86,10 +78,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async discardTransfer(req, res) {
@@ -102,10 +91,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async transferPreview(req, res) {
@@ -126,10 +112,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getRescheduleQueue(req, res) {
@@ -149,10 +132,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async processRescheduleAction(req, res) {
@@ -173,10 +153,7 @@ class DoctorTransferController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

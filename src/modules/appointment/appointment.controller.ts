@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { AppointmentService } from "./appointment.service";
@@ -32,10 +33,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -73,10 +71,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 500);
         }
     }
 
@@ -104,10 +99,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -138,10 +130,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -169,10 +158,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -200,10 +186,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -220,10 +203,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 404);
         }
     }
 
@@ -252,10 +232,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -292,10 +269,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -330,10 +304,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -370,10 +341,7 @@ export class AppointmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -393,10 +361,7 @@ export class AppointmentController {
                 data: result
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to sandwich appointment"
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 }

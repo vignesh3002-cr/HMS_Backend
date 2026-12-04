@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppointmentController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const appointment_service_1 = require("./appointment.service");
 const service = new appointment_service_1.AppointmentService();
@@ -24,10 +25,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getAppointments(req, res) {
@@ -61,10 +59,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getDistinctPatientCount(req, res) {
@@ -85,10 +80,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getAvailableSlots(req, res) {
@@ -110,10 +102,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getDoctorSlotSummary(req, res) {
@@ -134,10 +123,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getDoctorWeekSlotSummary(req, res) {
@@ -158,10 +144,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getAppointmentByNumber(req, res) {
@@ -174,10 +157,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async updateAppointment(req, res) {
@@ -198,10 +178,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateAppointmentStatus(req, res) {
@@ -228,10 +205,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateChemoFitness(req, res) {
@@ -259,10 +233,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async cancelAppointment(req, res) {
@@ -289,10 +260,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async sandwichAppointment(req, res) {
@@ -307,10 +275,7 @@ class AppointmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to sandwich appointment"
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

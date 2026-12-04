@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import prisma from "../../config/prisma";
 
@@ -35,7 +36,7 @@ export class RoleController {
         })),
       });
     } catch (error: any) {
-      return res.status(500).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 500);
     }
   }
 
@@ -82,7 +83,7 @@ export class RoleController {
       if (error?.code === "P2025") {
         return res.status(404).json({ success: false, message: "Role not found" });
       }
-      return res.status(400).json({ success: false, message: error.message });
+      return handleControllerError(res, error, 400);
     }
   }
 }

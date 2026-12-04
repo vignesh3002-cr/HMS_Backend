@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { ConsultationService } from "./consultation.service";
+import { handleControllerError } from "../../middleware/error.middleware";
 
 const service = new ConsultationService();
 
@@ -15,9 +16,7 @@ function firstError(req: Request): string | null {
 }
 
 function handleError(res: Response, error: any) {
-    const message = error?.message ?? "Unexpected error";
-    const status = message.toLowerCase().includes("not found") ? 404 : 400;
-    return res.status(status).json({ success: false, message });
+    return handleControllerError(res, error, 400);
 }
 
 export class ConsultationController {

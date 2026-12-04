@@ -3,6 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const lab_test_category_service_1 = __importDefault(require("./lab-test-category.service"));
 class LabTestCategoryController {
@@ -23,10 +24,7 @@ class LabTestCategoryController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getAll(req, res) {
@@ -38,10 +36,7 @@ class LabTestCategoryController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getById(req, res) {
@@ -53,10 +48,7 @@ class LabTestCategoryController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async update(req, res) {
@@ -76,10 +68,7 @@ class LabTestCategoryController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async delete(req, res) {
@@ -91,10 +80,7 @@ class LabTestCategoryController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

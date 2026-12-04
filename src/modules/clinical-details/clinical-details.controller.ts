@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from 'express';
 import { validationResult } from 'express-validator';
 import { ClinicalDetailsService } from './clinical-details.service';
@@ -41,10 +42,7 @@ export class ClinicalDetailsController {
                 data: perfStatus,
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -70,10 +68,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -103,10 +98,7 @@ export class ClinicalDetailsController {
                 data: result,
             });
         } catch (error: any) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 500);
         }
     }
 
@@ -130,10 +122,7 @@ export class ClinicalDetailsController {
                 data: symptom,
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -159,10 +148,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -193,10 +179,7 @@ export class ClinicalDetailsController {
                 data: result,
             });
         } catch (error: any) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 500);
         }
     }
 
@@ -220,10 +203,7 @@ export class ClinicalDetailsController {
                 data: allergy,
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -249,10 +229,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -283,10 +260,7 @@ export class ClinicalDetailsController {
                 data: result,
             });
         } catch (error: any) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 500);
         }
     }
 
@@ -311,10 +285,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -339,10 +310,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -368,10 +336,7 @@ export class ClinicalDetailsController {
                 data: comorbidity,
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -397,10 +362,7 @@ export class ClinicalDetailsController {
                 data: comorbidities,
             });
         } catch (error: any) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 500);
         }
     }
 
@@ -429,10 +391,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -463,10 +422,7 @@ export class ClinicalDetailsController {
                 data: perfStatus,
             });
         } catch (error: any) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 500);
         }
     }
 
@@ -495,10 +451,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -523,10 +476,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 500;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -557,10 +507,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -584,10 +531,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -613,10 +557,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -641,10 +582,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 500;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -671,10 +609,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -699,10 +634,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -728,10 +660,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -756,10 +685,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : 500;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -786,10 +712,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -814,10 +737,7 @@ export class ClinicalDetailsController {
             });
         } catch (error: any) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -848,10 +768,7 @@ export class ClinicalDetailsController {
                 data: clinicalDetails,
             });
         } catch (error: any) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 500);
         }
     }
 }

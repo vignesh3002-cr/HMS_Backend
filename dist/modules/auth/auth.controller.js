@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const auth_service_1 = require("./auth.service");
 const roles_1 = require("../../permissions/roles");
 const authService = new auth_service_1.AuthService();
@@ -45,10 +46,7 @@ class AuthController {
         }
         catch (error) {
             console.error(`[AUTH] Login failed for "${req.body?.username}":`, error.message);
-            return res.status(401).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 401);
         }
     }
     // SYSTEM_OWNER only: create a SUPER_ADMIN user
@@ -91,10 +89,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to create Super Admin"
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async sendOtp(req, res) {
@@ -114,10 +109,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async verifyOtp(req, res) {
@@ -148,10 +140,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async changeUsername(req, res) {
@@ -166,10 +155,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async changePassword(req, res) {
@@ -189,10 +175,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getKpiPreferences(req, res) {
@@ -211,10 +194,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async saveKpiPreferences(req, res) {
@@ -240,10 +220,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getKpiUsage(req, res) {
@@ -262,10 +239,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async saveKpiUsage(req, res) {
@@ -291,10 +265,7 @@ class AuthController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

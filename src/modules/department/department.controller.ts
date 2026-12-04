@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { DepartmentService } from "./department.services";
 
@@ -15,10 +16,7 @@ export class DepartmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -32,10 +30,7 @@ export class DepartmentController {
             });
 
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 

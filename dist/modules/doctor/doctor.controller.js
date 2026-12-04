@@ -26,13 +26,7 @@ export const getDoctors = async (
 
     } catch (error: any) {
 
-        res.status(500).json({
-
-            success: false,
-
-            message: error.message
-
-        });
+        return handleControllerError(res, error, 500);
 
     }
 
@@ -66,13 +60,7 @@ export const getDoctorByEmployeeId = async (
 
     } catch (error: any) {
 
-        res.status(404).json({
-
-            success: false,
-
-            message: error.message
-
-        });
+        return handleControllerError(res, error, 404);
 
     }
 

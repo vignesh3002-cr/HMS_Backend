@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.IpdController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const ipd_service_1 = require("./ipd.service");
 const ipd_daycare_service_1 = require("./ipd.daycare.service");
@@ -28,10 +29,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async listAdmissions(req, res) {
@@ -67,10 +65,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getAdmissionByIpNumber(req, res) {
@@ -83,10 +78,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async updateAdmission(req, res) {
@@ -107,10 +99,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async listDischargeTypes(_req, res) {
@@ -119,10 +108,7 @@ class IpdController {
             return res.json({ success: true, data: types });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async addDischargeType(req, res) {
@@ -139,10 +125,7 @@ class IpdController {
             return res.status(201).json({ success: true, data: type });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async saveDischargeDetails(req, res) {
@@ -163,10 +146,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async dischargeAdmission(req, res) {
@@ -187,10 +167,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async transferAdmission(req, res) {
@@ -211,10 +188,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async admitAdmission(req, res) {
@@ -235,10 +209,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async cancelAdmission(req, res) {
@@ -259,10 +230,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async markNoShow(req, res) {
@@ -283,10 +251,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async reserveBed(req, res) {
@@ -307,10 +272,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async releaseReservation(req, res) {
@@ -323,10 +285,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async bookDaycare(req, res) {
@@ -347,10 +306,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getDaycareOccupancy(req, res) {
@@ -370,10 +326,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getAdmittedPatientsToday(req, res) {
@@ -386,10 +339,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getIpdOverview(req, res) {
@@ -402,10 +352,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async listWards(req, res) {
@@ -418,10 +365,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async listBeds(req, res) {
@@ -434,10 +378,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async createWard(req, res) {
@@ -458,10 +399,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateWard(req, res) {
@@ -482,10 +420,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async createBed(req, res) {
@@ -506,10 +441,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateBed(req, res) {
@@ -530,10 +462,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateBedStatus(req, res) {
@@ -554,10 +483,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getCareTeam(req, res) {
@@ -570,10 +496,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async allocateCareTeam(req, res) {
@@ -594,10 +517,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async bulkAllocateCareTeam(req, res) {
@@ -618,10 +538,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deleteWard(req, res) {
@@ -634,10 +551,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deleteBed(req, res) {
@@ -650,10 +564,7 @@ class IpdController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

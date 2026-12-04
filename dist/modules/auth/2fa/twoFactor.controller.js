@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.twoFactorController = exports.TwoFactorController = void 0;
+const error_middleware_1 = require("../../../middleware/error.middleware");
 const twoFactor_service_1 = require("./twoFactor.service");
 /**
  * Robustly extracts the authenticated user ID from JWT payload
@@ -22,7 +23,7 @@ class TwoFactorController {
             res.status(200).json({ success: true, data: status });
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async setupTotp(req, res) {
@@ -32,7 +33,7 @@ class TwoFactorController {
             res.status(200).json({ success: true, data: result });
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async confirmTotp(req, res) {
@@ -47,7 +48,7 @@ class TwoFactorController {
             res.status(200).json({ success: true, data: result });
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async disableTwoFactor(req, res) {
@@ -62,7 +63,7 @@ class TwoFactorController {
             res.status(200).json({ success: true, data: result });
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async sendAlternateEmailOtp(req, res) {
@@ -73,7 +74,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async confirmAlternateEmail(req, res) {
@@ -84,7 +85,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async removeAlternateEmail(req, res) {
@@ -94,7 +95,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async sendAlternateMobileOtp(req, res) {
@@ -105,7 +106,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async confirmAlternateMobile(req, res) {
@@ -116,7 +117,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async removeAlternateMobile(req, res) {
@@ -126,7 +127,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async updatePreferences(req, res) {
@@ -136,7 +137,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async getAvailableLoginMethods(req, res) {
@@ -150,7 +151,7 @@ class TwoFactorController {
             res.status(200).json({ success: true, data });
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async resendLoginOtp(req, res) {
@@ -164,7 +165,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async verifyCustomLoginFactor(req, res) {
@@ -178,7 +179,7 @@ class TwoFactorController {
             res.status(200).json({ success: true, data: result });
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async requestPasswordChangeOtp(req, res) {
@@ -193,7 +194,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async verifyPasswordChangeOtp(req, res) {
@@ -208,7 +209,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async finalizePasswordChange(req, res) {
@@ -223,7 +224,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async requestAddAlternateAuthOtp(req, res) {
@@ -233,7 +234,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async verifyAddAlternateAuthOtp(req, res) {
@@ -248,7 +249,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async requestForgotPasswordOtp(req, res) {
@@ -262,7 +263,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async verifyForgotPasswordOtp(req, res) {
@@ -276,7 +277,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async finalizeForgotPassword(req, res) {
@@ -290,7 +291,7 @@ class TwoFactorController {
             res.status(200).json(result);
         }
         catch (err) {
-            res.status(400).json({ success: false, message: err.message });
+            (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
 }

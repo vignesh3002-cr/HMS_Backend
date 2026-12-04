@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import {Request, Response } from "express";
 import { EmployeeService } from "./employee.service";
 import { AuthRequest } from "../auth/auth.middleware";
@@ -61,10 +62,7 @@ export class EmployeeController {
                     console.error("Failed to log createEmployee error", logErr);
                 }
  
-                return res.status(400).json({
-                    success: false,
-                    message: error.message,
-                });
+                return handleControllerError(res, error, 400);
  
         }
  
@@ -87,10 +85,7 @@ export class EmployeeController {
  
     } catch (error: any) {
  
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
+        return handleControllerError(res, error, 400);
  
     }
    
@@ -107,10 +102,7 @@ async softDeleteSchedule(req: Request, res: Response) {
             message: result.message
         });
     } catch (error: any) {
-        return res.status(400).json({
-            success: false,
-            message: error.message || "Failed to delete schedule slot"
-        });
+        return handleControllerError(res, error, 400);
     }
 }
 async softDeleteEmployee(req: Request, res: Response) {
@@ -129,10 +121,7 @@ async softDeleteEmployee(req: Request, res: Response) {
  
     } catch (error: any) {
  
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
+        return handleControllerError(res, error, 400);
  
     }
 
@@ -152,10 +141,7 @@ async restoreEmployee(req: Request, res: Response) {
 
     } catch (error: any) {
 
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
+        return handleControllerError(res, error, 400);
 
     }
 
@@ -198,10 +184,7 @@ async getAllEmployees(req: Request, res: Response) {
  
         } catch (error: any) {
  
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
  
         }
  
@@ -232,10 +215,7 @@ async getAllEmployees(req: Request, res: Response) {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -278,10 +258,7 @@ async getAllEmployees(req: Request, res: Response) {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -299,10 +276,7 @@ async getAllEmployees(req: Request, res: Response) {
  
         } catch (error: any) {
  
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
  
         }
  

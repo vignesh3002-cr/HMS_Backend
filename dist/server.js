@@ -50,6 +50,7 @@ const genomics_routes_1 = __importDefault(require("./modules/genomics/genomics.r
 const integration_routes_1 = __importDefault(require("./modules/integration/integration.routes"));
 const patient_portal_routes_1 = __importDefault(require("./modules/patient-portal/patient-portal.routes"));
 const bcrypt_1 = require("./utils/bcrypt");
+const error_middleware_1 = require("./middleware/error.middleware");
 // Fix BigInt serialization - Prisma returns BigInt types
 // that JSON.stringify can't handle
 BigInt.prototype.toJSON = function () {
@@ -169,6 +170,7 @@ app.use("/api/hashpassword", async (req, res) => {
     const hashedPassword = await (0, bcrypt_1.hashPassword)(password);
     res.json({ hashedPassword });
 });
+app.use(error_middleware_1.errorMiddleware);
 const PORT = process.env.PORT || 5000;
 // Daily day-boundary sweeps (appointment NO_SHOW, IPD bed reservations and
 // planned-admission NO_SHOW) run inside Postgres via pg_cron -- see

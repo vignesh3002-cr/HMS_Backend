@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NotificationController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const notification_service_1 = require("./notification.service");
 const service = new notification_service_1.NotificationService();
 class NotificationController {
@@ -21,10 +22,7 @@ class NotificationController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async markAllRead(req, res) {
@@ -44,10 +42,7 @@ class NotificationController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     /**
@@ -67,10 +62,7 @@ class NotificationController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to send email"
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getLabNotifications(req, res) {
@@ -87,10 +79,7 @@ class NotificationController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async markAllLabRead(req, res) {

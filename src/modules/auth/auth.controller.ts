@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { AuthService } from "./auth.service";
 import { authorize } from "../../middleware/authorize";
@@ -61,10 +62,7 @@ export class AuthController {
 
             console.error(`[AUTH] Login failed for "${req.body?.username}":`, error.message);
 
-            return res.status(401).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 401);
 
         }
 
@@ -114,10 +112,7 @@ export class AuthController {
                 data: user
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to create Super Admin"
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -144,10 +139,7 @@ export class AuthController {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -192,10 +184,7 @@ export class AuthController {
 
     } catch (error: any) {
 
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
+        return handleControllerError(res, error, 400);
 
     }
 
@@ -218,10 +207,7 @@ export class AuthController {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -250,10 +236,7 @@ export class AuthController {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -274,10 +257,7 @@ export class AuthController {
                 data: { kpis },
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -303,10 +283,7 @@ export class AuthController {
                 data: { kpis: saved },
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -325,10 +302,7 @@ export class AuthController {
                 data: { usage },
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -354,10 +328,7 @@ export class AuthController {
                 data: { usage: saved },
             });
         } catch (error: any) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 

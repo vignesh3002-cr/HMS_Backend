@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PriorityFlagsController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const priorityFlags_service_1 = require("./priorityFlags.service");
 const service = new priorityFlags_service_1.PriorityFlagsService();
 class PriorityFlagsController {
@@ -31,10 +32,7 @@ class PriorityFlagsController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message || "Failed to retrieve priority flags",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
 }

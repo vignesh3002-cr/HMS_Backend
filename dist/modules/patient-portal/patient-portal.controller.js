@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PatientPortalController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const patient_portal_service_1 = require("./patient-portal.service");
 const service = new patient_portal_service_1.PatientPortalService();
 class PatientPortalController {
@@ -30,10 +31,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to load appointments",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getLabReports(req, res) {
@@ -46,10 +44,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to load lab reports",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getPrescriptions(req, res) {
@@ -62,10 +57,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to load prescriptions",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getVitalsHistory(req, res) {
@@ -78,10 +70,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to load vitals history",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getAllergies(req, res) {
@@ -94,10 +83,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to load allergies",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getChemotherapyPlans(req, res) {
@@ -110,10 +96,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to load chemotherapy plans",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getBranches(req, res) {
@@ -125,10 +108,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch branches",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getDepartments(req, res) {
@@ -141,10 +121,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch departments",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getDoctors(req, res) {
@@ -158,10 +135,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch doctors",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     }
     async getAvailableSlots(req, res) {
@@ -182,10 +156,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(400).json({
-                success: false,
-                message: err.message || "Failed to fetch available slots",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async bookAppointment(req, res) {
@@ -199,10 +170,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(400).json({
-                success: false,
-                message: err.message || "Failed to book appointment",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async cancelAppointment(req, res) {
@@ -218,10 +186,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(400).json({
-                success: false,
-                message: err.message || "Failed to cancel appointment",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
     async rescheduleAppointment(req, res) {
@@ -236,10 +201,7 @@ class PatientPortalController {
             });
         }
         catch (err) {
-            return res.status(400).json({
-                success: false,
-                message: err.message || "Failed to reschedule appointment",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     }
 }

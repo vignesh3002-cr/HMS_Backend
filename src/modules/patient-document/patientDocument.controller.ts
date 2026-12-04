@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { patientDocumentService, PatientDocumentService } from "./patientDocument.service";
 
@@ -73,10 +74,7 @@ export class PatientDocumentController {
       });
     } catch (err: any) {
       console.error("Error uploading patient document:", err);
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to upload document",
-      });
+      return handleControllerError(res, err, 500);
     }
   };
 
@@ -105,10 +103,7 @@ export class PatientDocumentController {
       });
     } catch (err: any) {
       console.error("Error fetching patient documents:", err);
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to fetch patient documents",
-      });
+      return handleControllerError(res, err, 500);
     }
   };
 
@@ -131,10 +126,7 @@ export class PatientDocumentController {
       });
     } catch (err: any) {
       console.error("Error fetching plan documents:", err);
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to fetch plan documents",
-      });
+      return handleControllerError(res, err, 500);
     }
   };
 
@@ -162,10 +154,7 @@ export class PatientDocumentController {
       });
     } catch (err: any) {
       console.error("Error attaching consent form to plan:", err);
-      return res.status(400).json({
-        success: false,
-        message: err.message || "Failed to attach the consent form",
-      });
+      return handleControllerError(res, err, 400);
     }
   };
 
@@ -183,10 +172,7 @@ export class PatientDocumentController {
       });
     } catch (err: any) {
       console.error("Error fetching encounter documents:", err);
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to fetch encounter documents",
-      });
+      return handleControllerError(res, err, 500);
     }
   };
 
@@ -212,10 +198,7 @@ export class PatientDocumentController {
       return res.end(fileBuffer);
     } catch (err: any) {
       console.error("Error viewing document:", err);
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to view document",
-      });
+      return handleControllerError(res, err, 500);
     }
   };
 
@@ -241,10 +224,7 @@ export class PatientDocumentController {
       return res.end(fileBuffer);
     } catch (err: any) {
       console.error("Error downloading document:", err);
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to download document",
-      });
+      return handleControllerError(res, err, 500);
     }
   };
 
@@ -266,10 +246,7 @@ export class PatientDocumentController {
       });
     } catch (err: any) {
       console.error("Error deleting document:", err);
-      return res.status(500).json({
-        success: false,
-        message: err.message || "Failed to delete document",
-      });
+      return handleControllerError(res, err, 500);
     }
   };
 }

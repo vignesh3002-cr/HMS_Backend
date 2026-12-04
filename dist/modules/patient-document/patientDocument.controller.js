@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.patientDocumentController = exports.PatientDocumentController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const patientDocument_service_1 = require("./patientDocument.service");
 class PatientDocumentController {
     service;
@@ -51,10 +52,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error uploading patient document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to upload document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     getPatientDocuments = async (req, res) => {
@@ -79,10 +77,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error fetching patient documents:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch patient documents",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     getDocumentsByPlan = async (req, res) => {
@@ -101,10 +96,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error fetching plan documents:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch plan documents",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     attachDocumentToPlan = async (req, res) => {
@@ -129,10 +121,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error attaching consent form to plan:", err);
-            return res.status(400).json({
-                success: false,
-                message: err.message || "Failed to attach the consent form",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     };
     getDocumentsByEncounter = async (req, res) => {
@@ -149,10 +138,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error fetching encounter documents:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch encounter documents",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     viewDocument = async (req, res) => {
@@ -174,10 +160,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error viewing document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to view document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     downloadDocument = async (req, res) => {
@@ -199,10 +182,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error downloading document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to download document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     deleteDocument = async (req, res) => {
@@ -222,10 +202,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error deleting document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to delete document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
 }

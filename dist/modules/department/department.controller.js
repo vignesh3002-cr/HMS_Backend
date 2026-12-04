@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DepartmentController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const department_services_1 = require("./department.services");
 const departmentService = new department_services_1.DepartmentService();
 class DepartmentController {
@@ -13,10 +14,7 @@ class DepartmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async createDepartment(req, res) {
@@ -28,10 +26,7 @@ class DepartmentController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

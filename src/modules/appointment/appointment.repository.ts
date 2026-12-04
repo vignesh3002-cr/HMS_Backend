@@ -469,16 +469,21 @@ export class AppointmentRepository {
 
         const hourStartDate = timeStringToDate(minutesToHHmm(hourStartMinutes % 1440));
         const hourEndDate = timeStringToDate(minutesToHHmm(hourEndMinutes % 1440));
+        const crossesMidnight = hourEndMinutes >= 1440;
 
         // Find existing active appointments in this hour window (excluding self on reschedule)
         const existingHourAppts = await tx.appointment_history.findMany({
             where: {
                 employee_id: empId,
                 appointment_date: appointmentDate,
-                appointment_time: {
-                    gte: hourStartDate,
-                    lt: hourEndDate
-                },
+                ...(crossesMidnight
+                    ? {}
+                    : {
+                          appointment_time: {
+                              gte: hourStartDate,
+                              lt: hourEndDate
+                          }
+                      }),
                 status: { notIn: NON_BLOCKING_APPOINTMENT_STATUSES },
                 ...(excludeAppointmentId ? { appointment_id: { not: excludeAppointmentId } } : {})
             },
@@ -501,6 +506,12 @@ export class AppointmentRepository {
         let latestPredecessorBase: string | null = null;
 
         for (const appt of existingHourAppts) {
+            let aMin = appt.appointment_time ? parseTimeToMinutes(appt.appointment_time) : hourStartMinutes;
+            if (hourEndMinutes > 1440 && aMin < hourStartMinutes) {
+                aMin += 1440;
+            }
+            if (aMin < hourStartMinutes || aMin >= hourEndMinutes) continue;
+
             if (!appt.token_number) continue;
             existingTokens.add(appt.token_number.toUpperCase());
 
@@ -509,11 +520,6 @@ export class AppointmentRepository {
 
             if (!parsed.suffix) {
                 usedIndices.add(parsed.slotIndex);
-            }
-
-            let aMin = appt.appointment_time ? parseTimeToMinutes(appt.appointment_time) : hourStartMinutes;
-            if (hourEndMinutes > 1440 && aMin < hourStartMinutes) {
-                aMin += 1440;
             }
 
             if (aMin > normalizedTargetMin) {

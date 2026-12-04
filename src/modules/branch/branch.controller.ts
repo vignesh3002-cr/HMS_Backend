@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { BranchService } from "./branch.service";
@@ -13,10 +14,7 @@ export class BranchController {
         data: branches,
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -30,10 +28,7 @@ export class BranchController {
         data: branch,
       });
     } catch (error: any) {
-      return res.status(404).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 404);
     }
   }
 
@@ -68,10 +63,7 @@ export class BranchController {
         data: result,
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -96,10 +88,7 @@ export class BranchController {
       });
     } catch (error: any) {
       const statusCode = error.message === "Branch not found" ? 404 : 400;
-      return res.status(statusCode).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -113,10 +102,7 @@ export class BranchController {
         data: result,
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -140,10 +126,7 @@ export class BranchController {
         data: admins,
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -167,10 +150,7 @@ export class BranchController {
       return res.status(200).json(result);
     } catch (error: any) {
       const statusCode = error.message.includes("not found") ? 404 : 400;
-      return res.status(statusCode).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -184,10 +164,7 @@ export class BranchController {
       return res.status(200).json(result);
     } catch (error: any) {
       const statusCode = error.message.includes("not found") ? 404 : 400;
-      return res.status(statusCode).json({
-        success: false,
-        message: error.message,
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 }

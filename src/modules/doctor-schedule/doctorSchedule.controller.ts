@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { doctorScheduleService } from "./doctorSchedule.service";
 import {
@@ -553,10 +554,7 @@ class DoctorScheduleController {
             });
         } catch (error: any) {
             console.error("Get all active schedules error:", error);
-            res.status(500).json({
-                success: false,
-                message: error.message || "Failed to fetch active doctor schedules"
-            });
+            handleControllerError(res, error, 500);
         }
     }
 }
