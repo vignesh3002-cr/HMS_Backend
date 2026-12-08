@@ -3954,6 +3954,37 @@ model service_order_item {
   @@index([service_order_id])
 }
 
+model billing_audit_log {
+  id           BigInt   @id @default(autoincrement())
+  audit_id     String   @unique @db.VarChar(100)
+  bill_id      String?  @db.VarChar(100)
+  bill_item_id String?  @db.VarChar(100)
+  patient_id   String?  @db.VarChar(100)
+  branch_id    String?  @db.VarChar(100)
+  action       String   @db.VarChar(50)
+  field        String?  @db.VarChar(100)
+  old_value    String?
+  new_value    String?
+  reason       String?
+  performed_by String?  @db.VarChar(100)
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([bill_id])
+  @@index([branch_id, created_at])
+  @@index([patient_id])
+}
+
+model billing_number_sequence {
+  id             BigInt   @id @default(autoincrement())
+  branch_id      String   @db.VarChar(100)
+  doc_type       String   @db.VarChar(30)
+  financial_year String   @db.VarChar(20)
+  current_number Int      @default(0)
+  updated_at     DateTime @default(now()) @db.Timestamp(6)
+
+  @@unique([branch_id, doc_type, financial_year])
+}
+
 enum DoctorScheduleChangeMode {
   ADD
   REMOVE
