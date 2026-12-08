@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PrescriptionController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const client_1 = require("@prisma/client");
 const prescription_service_1 = require("./prescription.service");
@@ -35,10 +36,7 @@ class PrescriptionController {
                     message: "The record could not be saved because an identifier was already in use. Please retry."
                 });
             }
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getPrescriptions(req, res) {
@@ -74,10 +72,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getPrescriptionById(req, res) {
@@ -90,10 +85,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async updatePrescription(req, res) {
@@ -115,10 +107,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deletePrescription(req, res) {
@@ -131,10 +120,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getPrescriptionItems(req, res) {
@@ -147,10 +133,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async addPrescriptionItem(req, res) {
@@ -171,10 +154,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updatePrescriptionItem(req, res) {
@@ -195,10 +175,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deletePrescriptionItem(req, res) {
@@ -210,10 +187,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getSuggestedMedicines(req, res) {
@@ -226,10 +200,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async searchMedicines(req, res) {
@@ -253,10 +224,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async createMedicine(req, res) {
@@ -279,10 +247,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getPrescriptionsByPatientHistoryId(req, res) {
@@ -296,10 +261,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getPrescriptionsByPatientId(req, res) {
@@ -332,10 +294,7 @@ class PrescriptionController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
 }

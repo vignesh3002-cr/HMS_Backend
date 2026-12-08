@@ -23,6 +23,8 @@ const branchScope = async (req, res, next) => {
         if (!user?.user_id) {
             return res.status(401).json({
                 success: false,
+                statusCode: 401,
+                code: "ERR_401_UNAUTHORIZED",
                 message: "Unauthorized",
             });
         }

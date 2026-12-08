@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ClinicalDetailsController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const clinical_details_service_1 = require("./clinical-details.service");
 const service = new clinical_details_service_1.ClinicalDetailsService();
@@ -37,10 +38,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updatePerformanceStatus(req, res) {
@@ -64,10 +62,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getPerformanceStatuses(req, res) {
@@ -94,10 +89,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async createSymptom(req, res) {
@@ -119,10 +111,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateSymptom(req, res) {
@@ -146,10 +135,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getSymptoms(req, res) {
@@ -177,10 +163,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async createAllergy(req, res) {
@@ -202,10 +185,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateAllergy(req, res) {
@@ -229,10 +209,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getAllergies(req, res) {
@@ -260,10 +237,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async createCustomSymptom(req, res) {
@@ -286,10 +260,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async createCustomAllergy(req, res) {
@@ -312,10 +283,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async createCustomComorbidity(req, res) {
@@ -339,10 +307,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getComorbidityMaster(req, res) {
@@ -366,10 +331,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async setEncounterPerformanceStatus(req, res) {
@@ -393,10 +355,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getEncounterPerformanceStatus(req, res) {
@@ -424,10 +383,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async addEncounterSymptom(req, res) {
@@ -451,10 +407,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getEncounterSymptoms(req, res) {
@@ -477,10 +430,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 500;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateEncounterSymptom(req, res) {
@@ -504,10 +454,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async removeEncounterSymptom(req, res) {
@@ -529,10 +476,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async addPatientAllergy(req, res) {
@@ -556,10 +500,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getPatientAllergies(req, res) {
@@ -582,10 +523,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 500;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updatePatientAllergy(req, res) {
@@ -610,10 +548,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async removePatientAllergy(req, res) {
@@ -636,10 +571,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async addPatientComorbidity(req, res) {
@@ -663,10 +595,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('already') ? 409 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getPatientComorbidities(req, res) {
@@ -689,10 +618,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : 500;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updatePatientComorbidity(req, res) {
@@ -717,10 +643,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async removePatientComorbidity(req, res) {
@@ -743,10 +666,7 @@ class ClinicalDetailsController {
         }
         catch (error) {
             const status = error.message.includes('not found') ? 404 : error.message.includes('belong') ? 403 : 400;
-            return res.status(status).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getCompleteClinicalDetails(req, res) {
@@ -774,10 +694,7 @@ class ClinicalDetailsController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
 }

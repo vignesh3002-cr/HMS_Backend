@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.patientDocumentController = exports.PatientDocumentController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const patientDocument_service_1 = require("./patientDocument.service");
 class PatientDocumentController {
     service;
@@ -9,7 +10,7 @@ class PatientDocumentController {
     }
     uploadDocument = async (req, res) => {
         try {
-            const { patient_id, patientId, file_name, fileName, original_name, originalName, file_type, fileType, file_size, fileSize, file_data, fileData, category, uploaded_by, uploadedBy, encounter_no, encounterNo, document_type, documentType, } = req.body;
+            const { patient_id, patientId, file_name, fileName, original_name, originalName, file_type, fileType, file_size, fileSize, file_data, fileData, category, uploaded_by, uploadedBy, encounter_no, encounterNo, document_type, documentType, chemotherapy_plan_id, chemotherapyPlanId, } = req.body;
             const pid = patient_id || patientId;
             const fname = file_name || fileName;
             const oname = original_name || originalName || fname;
@@ -20,6 +21,7 @@ class PatientDocumentController {
             const upBy = uploaded_by || uploadedBy || req.user?.name || "Doctor";
             const encNo = encounter_no || encounterNo || undefined;
             const docType = document_type || documentType || undefined;
+            const planId = chemotherapy_plan_id || chemotherapyPlanId || undefined;
             if (!pid) {
                 return res.status(400).json({ success: false, message: "patient_id is required" });
             }
@@ -40,6 +42,7 @@ class PatientDocumentController {
                 uploaded_by: upBy,
                 encounter_no: encNo,
                 document_type: docType,
+                chemotherapy_plan_id: planId,
             });
             return res.status(201).json({
                 success: true,
@@ -49,10 +52,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error uploading patient document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to upload document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     getPatientDocuments = async (req, res) => {
@@ -61,7 +61,15 @@ class PatientDocumentController {
             if (!patientId) {
                 return res.status(400).json({ success: false, message: "patientId is required" });
             }
-            const docs = await this.service.getDocumentsByPatient(patientId);
+            const docs = await this.service.getDocumentsByPatient(patientId, {
+                document_type: typeof req.query.document_type === "string"
+                    ? req.query.document_type
+                    : undefined,
+                chemotherapy_plan_id: typeof req.query.chemotherapy_plan_id === "string"
+                    ? req.query.chemotherapy_plan_id
+                    : undefined,
+                unassigned: String(req.query.unassigned ?? "").toLowerCase() === "true",
+            });
             return res.status(200).json({
                 success: true,
                 data: docs,
@@ -69,10 +77,51 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error fetching patient documents:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch patient documents",
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
+        }
+    };
+    getDocumentsByPlan = async (req, res) => {
+        try {
+            const planId = String(req.params.planId || "");
+            if (!planId) {
+                return res.status(400).json({ success: false, message: "planId is required" });
+            }
+            const docs = await this.service.getDocumentsByPlan(planId, typeof req.query.document_type === "string"
+                ? req.query.document_type
+                : undefined);
+            return res.status(200).json({
+                success: true,
+                data: docs,
             });
+        }
+        catch (err) {
+            console.error("Error fetching plan documents:", err);
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
+        }
+    };
+    attachDocumentToPlan = async (req, res) => {
+        try {
+            const documentId = String(req.params.documentId || "");
+            const planId = String(req.body?.chemotherapy_plan_id || req.body?.chemotherapyPlanId || "");
+            if (!documentId) {
+                return res.status(400).json({ success: false, message: "documentId is required" });
+            }
+            if (!planId) {
+                return res.status(400).json({
+                    success: false,
+                    message: "chemotherapy_plan_id is required",
+                });
+            }
+            const attached = await this.service.attachDocumentToPlan(documentId, planId);
+            return res.status(200).json({
+                success: true,
+                message: "Consent form attached to the plan",
+                data: attached,
+            });
+        }
+        catch (err) {
+            console.error("Error attaching consent form to plan:", err);
+            return (0, error_middleware_1.handleControllerError)(res, err, 400);
         }
     };
     getDocumentsByEncounter = async (req, res) => {
@@ -89,10 +138,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error fetching encounter documents:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to fetch encounter documents",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     viewDocument = async (req, res) => {
@@ -114,10 +160,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error viewing document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to view document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     downloadDocument = async (req, res) => {
@@ -139,10 +182,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error downloading document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to download document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
     deleteDocument = async (req, res) => {
@@ -162,10 +202,7 @@ class PatientDocumentController {
         }
         catch (err) {
             console.error("Error deleting document:", err);
-            return res.status(500).json({
-                success: false,
-                message: err.message || "Failed to delete document",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, err, 500);
         }
     };
 }

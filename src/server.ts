@@ -49,6 +49,7 @@ import patientPortalRoutes from "./modules/patient-portal/patient-portal.routes"
 import nurseRoutes from "./modules/nurse/nurse.routes";
 
 import { hashPassword } from "./utils/bcrypt";
+import { errorMiddleware } from "./middleware/error.middleware";
 
 // Fix BigInt serialization - Prisma returns BigInt types
 // that JSON.stringify can't handle
@@ -193,6 +194,8 @@ app.use("/api/hashpassword", async (req, res) => {
 
   res.json({ hashedPassword });
 });
+
+app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 

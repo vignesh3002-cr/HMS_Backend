@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { DoctorLeaveService } from "./doctorLeave.service";
@@ -50,10 +51,7 @@ export class DoctorLeaveController {
 
             console.error(error);
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -97,10 +95,7 @@ export class DoctorLeaveController {
 
             console.error(error);
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -143,10 +138,7 @@ export class DoctorLeaveController {
 
             console.error(error);
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -175,10 +167,7 @@ export class DoctorLeaveController {
 
             console.error(error);
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -227,10 +216,7 @@ export class DoctorLeaveController {
 
             console.error(error);
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -271,10 +257,7 @@ export class DoctorLeaveController {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 

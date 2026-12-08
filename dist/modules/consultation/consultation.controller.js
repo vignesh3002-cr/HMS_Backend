@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ConsultationController = void 0;
 const express_validator_1 = require("express-validator");
 const consultation_service_1 = require("./consultation.service");
+const error_middleware_1 = require("../../middleware/error.middleware");
 const service = new consultation_service_1.ConsultationService();
 function actingUserId(req) {
     return req.user?.user_id || "SYSTEM";
@@ -14,9 +15,7 @@ function firstError(req) {
     return errors.array()[0].msg;
 }
 function handleError(res, error) {
-    const message = error?.message ?? "Unexpected error";
-    const status = message.toLowerCase().includes("not found") ? 404 : 400;
-    return res.status(status).json({ success: false, message });
+    return (0, error_middleware_1.handleControllerError)(res, error, 400);
 }
 class ConsultationController {
     // ---------------- Master data ----------------

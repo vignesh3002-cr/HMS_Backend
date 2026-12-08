@@ -34,6 +34,7 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuditController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const auditService = __importStar(require("./audit.service"));
 class AuditController {
     async listAuditLogs(req, res) {
@@ -58,7 +59,7 @@ class AuditController {
             });
         }
         catch (error) {
-            return res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

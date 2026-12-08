@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { DutyRosterService } from "./dutyRoster.service";
 
@@ -16,7 +17,7 @@ export class DutyRosterController {
             });
             res.json({ success: true, data: staff });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -26,7 +27,7 @@ export class DutyRosterController {
             const shifts = await this.service.getBranchShifts(String(branchId || ""));
             res.json({ success: true, data: shifts });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -35,7 +36,7 @@ export class DutyRosterController {
             const shift = await this.service.createBranchShift(req.body);
             res.status(201).json({ success: true, data: shift });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -45,7 +46,7 @@ export class DutyRosterController {
             const shift = await this.service.updateBranchShift(shiftId, req.body);
             res.json({ success: true, data: shift });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -55,7 +56,7 @@ export class DutyRosterController {
             const templates = await this.service.getTemplates(String(branchId || ""));
             res.json({ success: true, data: templates });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -65,7 +66,7 @@ export class DutyRosterController {
             const template = await this.service.upsertTemplate(req.body, actorUserId);
             res.json({ success: true, data: template });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -75,7 +76,7 @@ export class DutyRosterController {
             await this.service.deleteTemplate(templateId);
             res.json({ success: true, message: "Template deleted successfully" });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -89,7 +90,7 @@ export class DutyRosterController {
             );
             res.json({ success: true, data: roster });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -99,7 +100,7 @@ export class DutyRosterController {
             const entry = await this.service.upsertRosterEntry(req.body, actorUserId);
             res.json({ success: true, data: entry });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -109,7 +110,7 @@ export class DutyRosterController {
             await this.service.deleteRosterEntry(rosterId);
             res.json({ success: true, message: "Roster entry deleted successfully" });
         } catch (error: any) {
-            res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
         }
     }
 }

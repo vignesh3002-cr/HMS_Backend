@@ -3,6 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const error_middleware_1 = require("../../../middleware/error.middleware");
 const express_1 = require("express");
 const prisma_1 = __importDefault(require("../../../config/prisma"));
 const auth_middleware_1 = require("../../auth/auth.middleware");
@@ -45,7 +46,7 @@ const branchAccess = (resolveBranch) => {
             next();
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     };
 };

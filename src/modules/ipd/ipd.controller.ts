@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { IpdService } from "./ipd.service";
@@ -38,10 +39,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -89,10 +87,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 500);
 
         }
 
@@ -115,10 +110,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 404).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 404);
 
         }
 
@@ -154,10 +146,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -173,10 +162,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -207,10 +193,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -246,10 +229,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -285,10 +265,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -326,10 +303,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -365,10 +339,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -404,10 +375,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -443,10 +411,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -482,10 +447,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -508,10 +470,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -543,10 +502,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -581,10 +537,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -606,10 +559,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 500);
 
         }
 
@@ -631,10 +581,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 500);
 
         }
 
@@ -656,10 +603,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 500);
 
         }
 
@@ -682,10 +626,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 500);
 
         }
 
@@ -717,10 +658,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -752,10 +690,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -787,10 +722,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -822,10 +754,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -862,10 +791,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -888,10 +814,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -927,10 +850,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -962,10 +882,7 @@ export class IpdController {
 
         } catch (error: any) {
 
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -980,10 +897,7 @@ export class IpdController {
                 data: ward
             });
         } catch (error: any) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 
@@ -996,10 +910,7 @@ export class IpdController {
                 data: bed
             });
         } catch (error: any) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
         }
     }
 

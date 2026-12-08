@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BranchController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const branch_service_1 = require("./branch.service");
 const prisma_1 = __importDefault(require("../../config/prisma"));
@@ -42,10 +43,7 @@ class BranchController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getBranchById(req, res) {
@@ -69,10 +67,7 @@ class BranchController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async createBranch(req, res) {
@@ -103,10 +98,7 @@ class BranchController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateBranch(req, res) {
@@ -129,10 +121,7 @@ class BranchController {
         }
         catch (error) {
             const statusCode = error.message === "Branch not found" ? 404 : 400;
-            return res.status(statusCode).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deleteBranch(req, res) {
@@ -146,10 +135,7 @@ class BranchController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     // NEW: Get assignable admins
@@ -171,10 +157,7 @@ class BranchController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     // NEW: Assign/reassign admin to branch
@@ -195,10 +178,7 @@ class BranchController {
         }
         catch (error) {
             const statusCode = error.message.includes("not found") ? 404 : 400;
-            return res.status(statusCode).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     // NEW: Explicitly unassign a Branch Admin (the "None" state)
@@ -210,10 +190,7 @@ class BranchController {
         }
         catch (error) {
             const statusCode = error.message.includes("not found") ? 404 : 400;
-            return res.status(statusCode).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

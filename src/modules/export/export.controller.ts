@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { exportService } from "./export.service";
 
@@ -22,7 +23,7 @@ export async function exportEmployees(req: Request, res: Response) {
         });
         sendCsv(res, `employees-${dateStamp()}.csv`, csv);
     } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
+        return handleControllerError(res, error, 400);
     }
 }
 
@@ -33,7 +34,7 @@ export async function exportPatients(req: Request, res: Response) {
         });
         sendCsv(res, `patients-${dateStamp()}.csv`, csv);
     } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
+        return handleControllerError(res, error, 400);
     }
 }
 
@@ -46,6 +47,6 @@ export async function exportAppointments(req: Request, res: Response) {
         });
         sendCsv(res, `appointments-${dateStamp()}.csv`, csv);
     } catch (error: any) {
-        res.status(400).json({ success: false, message: error.message });
+        return handleControllerError(res, error, 400);
     }
 }

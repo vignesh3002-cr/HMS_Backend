@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LabReportController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const lab_report_service_1 = require("./lab-report.service");
 const service = new lab_report_service_1.LabReportService();
 class LabReportController {
@@ -13,10 +14,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getById(req, res) {
@@ -29,10 +27,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async getByOrderId(req, res) {
@@ -45,10 +40,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async getByOrderItem(req, res) {
@@ -61,10 +53,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(404).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 404);
         }
     }
     async create(req, res) {
@@ -84,10 +73,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async update(req, res) {
@@ -101,10 +87,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async transfer(req, res) {
@@ -125,10 +108,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async delete(req, res) {
@@ -141,10 +121,7 @@ class LabReportController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

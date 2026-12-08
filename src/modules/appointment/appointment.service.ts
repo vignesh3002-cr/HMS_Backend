@@ -24,7 +24,10 @@ import {
     addDays,
     getWeekRange,
     formatMinutesTo12Hour,
-    minutesToHHmm
+    minutesToHHmm,
+    findEarliestGapInWindow,
+    computeSandwichPlan,
+    resolveAppointmentSlotInShift
 } from "./appointment.utils";
 import { generateId } from "../../utils/idGenerator";
 import { getBranchTimezone, getNowMinutesIn, getTodayIn } from "../../utils/timezone";
@@ -864,6 +867,141 @@ export class AppointmentService {
     }
 
     /**
+     * Resolves the calendar date on which the selected shift actually starts
+     * (handles post-midnight slots belonging to an overnight shift that began the day before).
+     */
+    private resolveShiftBaseDate(
+        schedule: DoctorSchedule,
+        appointmentDate: Date,
+        appointmentTimeStr: string
+    ): Date {
+        const scheduleDayOfWeek = (schedule.day_of_week ?? "").trim().toUpperCase();
+        const bookingDayOfWeek = toDayOfWeek(appointmentDate);
+        const shiftStartMinPre = timeToMinutes(schedule.start_time!);
+        let shiftEndMinPre = timeToMinutes(schedule.end_time!);
+        if (shiftEndMinPre <= shiftStartMinPre) shiftEndMinPre += 1440;
+        const apptMinPre = timeToMinutes(appointmentTimeStr);
+
+        const isOvernight = shiftEndMinPre > 1440;
+        const isPostMidnightTime = apptMinPre < shiftStartMinPre;
+        const isFromYesterdayShift = isOvernight && isPostMidnightTime && (
+            (scheduleDayOfWeek !== "" && scheduleDayOfWeek !== bookingDayOfWeek) ||
+            (scheduleDayOfWeek === "" && bookingDayOfWeek !== toDayOfWeek(addDays(appointmentDate, -1)))
+        );
+        return isFromYesterdayShift ? addDays(appointmentDate, -1) : appointmentDate;
+    }
+
+    /**
+     * Shared 1-hour slot resolution & overlap check used by BOTH bookAppointment and updateAppointment.
+     */
+    private async resolveWindowSlotStart(
+        tx: Prisma.TransactionClient,
+        params: {
+            schedule: DoctorSchedule;
+            employeeId: string;
+            branchTz: string;
+            shiftBaseDate: Date;
+            requestedTimeStr: string;
+            durationMinutes: number;
+            excludeAppointmentId?: string;
+            preserveExactTimeIfFree?: boolean;
+        }
+    ): Promise<{
+        effectiveAppointmentDate: Date;
+        finalAppointmentTime: Date;
+        calculatedStartMinutes: number;
+        blockStartMinutes: number;
+        blockEndMinutes: number;
+        usedExactPreservedTime: boolean;
+    }> {
+        const {
+            schedule,
+            employeeId,
+            branchTz,
+            shiftBaseDate,
+            requestedTimeStr,
+            durationMinutes,
+            excludeAppointmentId,
+            preserveExactTimeIfFree = false
+        } = params;
+
+        const appointmentTime = timeStringToDate(requestedTimeStr);
+        const apptMinutes = timeToMinutes(appointmentTime);
+        const shiftStartMin = timeToMinutes(schedule.start_time!);
+        let shiftEndMin = timeToMinutes(schedule.end_time!);
+        if (shiftEndMin <= shiftStartMin) shiftEndMin += 1440;
+
+        let normApptMinutes = apptMinutes;
+        if (normApptMinutes < shiftStartMin && shiftEndMin > 1440) {
+            normApptMinutes += 1440;
+        }
+
+        const bookedOnDate = await repository.findBookedAppointmentsForDateTx(
+            tx,
+            employeeId,
+            shiftBaseDate
+        );
+
+        if (shiftEndMin > 1440) {
+            const nextDayAppts = await repository.findBookedAppointmentsForDateTx(
+                tx,
+                employeeId,
+                addDays(shiftBaseDate, 1)
+            );
+            bookedOnDate.push(...nextDayAppts);
+        }
+
+        const activeAppts = bookedOnDate.filter(
+            (a) =>
+                a.status !== "CANCELLED" &&
+                a.status !== "NO_SHOW" &&
+                a.appointment_time &&
+                (!excludeAppointmentId || a.appointment_id !== excludeAppointmentId)
+        );
+
+        const isToday = formatDateOnly(shiftBaseDate) === getTodayIn(branchTz);
+        const nowMinutes = getNowMinutesIn(branchTz);
+
+        const sortedIntervals = activeAppts
+            .map((a) => {
+                let aStart = timeToMinutes(a.appointment_time!);
+                const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(shiftBaseDate);
+                if (isNext || (aStart < shiftStartMin && shiftEndMin > 1440)) aStart += 1440;
+                return { start: aStart, end: aStart + (a.duration_minutes ?? 10) };
+            })
+            .sort((a, b) => a.start - b.start);
+
+        const {
+            calculatedStartMinutes,
+            blockStartMinutes,
+            blockEndMinutes,
+            dayOffset,
+            usedExactPreservedTime
+        } = resolveAppointmentSlotInShift({
+            normRequestedMinutes: normApptMinutes,
+            shiftStartMin,
+            shiftEndMin,
+            isToday,
+            nowMinutes,
+            durationMinutes,
+            sortedIntervals,
+            preserveExactTimeIfFree
+        });
+
+        const effectiveAppointmentDate = addDays(shiftBaseDate, dayOffset);
+        const finalAppointmentTime = timeStringToDate(minutesToHHmm(calculatedStartMinutes % 1440));
+
+        return {
+            effectiveAppointmentDate,
+            finalAppointmentTime,
+            calculatedStartMinutes,
+            blockStartMinutes,
+            blockEndMinutes,
+            usedExactPreservedTime
+        };
+    }
+
+    /**
      * Creates an appointment.
      */
     async bookAppointment(
@@ -899,13 +1037,16 @@ export class AppointmentService {
             );
         }
 
-        if (data.patient_visit_type === "Lab Visit") {
-            const appointmentTime = timeStringToDate(data.appointment_time);
-            const branch = await repository.findBranch(data.branch_id);
-            if (!branch) {
-                throw new Error("Branch not found");
+        if (data.patient_visit_type === "Lab Visit" && !data.department_id) {
+            const labDept = await prisma.department_master.findFirst({
+                where: {
+                    branch_id: data.branch_id,
+                    department_name: { contains: "Lab", mode: "insensitive" }
+                }
+            });
+            if (labDept) {
+                data.department_id = labDept.department_id;
             }
-
             let deptId = data.department_id;
             if (!deptId) {
                 const labDept = await prisma.department_master.findFirst({
@@ -917,7 +1058,9 @@ export class AppointmentService {
                 deptId = labDept?.department_id;
             }
 
-            return this.transformAppointmentFields(
+            if (!data.employee_id) {
+                const appointmentTime = timeStringToDate(data.appointment_time || "09:00");
+                return this.transformAppointmentFields(
                 await prisma.$transaction(async (tx) => {
                     const appointmentId = await repository.generateAppointmentNumber(tx);
                     const countToday = await tx.appointment_history.count({
@@ -955,6 +1098,7 @@ export class AppointmentService {
                     return appointment;
                 })
             );
+            }
         }
 
         const {
@@ -980,25 +1124,7 @@ export class AppointmentService {
                 data.appointment_time
             );
 
-        const scheduleDayOfWeek = (schedule.day_of_week ?? "").trim().toUpperCase();
-        const bookingDayOfWeek = toDayOfWeek(appointmentDate);
-        const shiftStartMinPre = timeToMinutes(schedule.start_time!);
-        let shiftEndMinPre = timeToMinutes(schedule.end_time!);
-        if (shiftEndMinPre <= shiftStartMinPre) shiftEndMinPre += 1440;
-        const apptMinPre = timeToMinutes(data.appointment_time);
-
-        const isOvernight = shiftEndMinPre > 1440;
-        const isPostMidnightTime = apptMinPre < shiftStartMinPre;
-        const isFromYesterdayShift = isOvernight && isPostMidnightTime && (
-            (scheduleDayOfWeek !== "" && scheduleDayOfWeek !== bookingDayOfWeek) ||
-            (scheduleDayOfWeek === "" && bookingDayOfWeek !== toDayOfWeek(addDays(appointmentDate, -1)))
-        );
-        const shiftBaseDate = isFromYesterdayShift ? addDays(appointmentDate, -1) : appointmentDate;
-
-        const appointmentTime =
-            timeStringToDate(
-                data.appointment_time
-            );
+        const shiftBaseDate = this.resolveShiftBaseDate(schedule, appointmentDate, data.appointment_time);
 
         const durationMinutes = Number(data.duration_minutes) ||
             DEFAULT_VISIT_DURATIONS[data.patient_visit_type ?? ""] ||
@@ -1016,95 +1142,20 @@ export class AppointmentService {
                         schedule.schedule_id
                     );
 
-                    const apptMinutes = timeToMinutes(appointmentTime);
-                    const shiftStartMin = timeToMinutes(schedule.start_time!);
-                    let shiftEndMin = timeToMinutes(schedule.end_time!);
-                    if (shiftEndMin <= shiftStartMin) shiftEndMin += 1440;
-
-                    let normApptMinutes = apptMinutes;
-                    if (normApptMinutes < shiftStartMin && shiftEndMin > 1440) {
-                        normApptMinutes += 1440;
-                    }
-
-                    // 1-hour slot boundaries anchored to shift start
-                    const slotOffset = Math.floor(Math.max(0, normApptMinutes - shiftStartMin) / 60) * 60;
-                    const blockStartMinutes = shiftStartMin + slotOffset;
-                    const blockEndMinutes = Math.min(blockStartMinutes + 60, shiftEndMin);
-                    const capacityMinutes = blockEndMinutes - blockStartMinutes;
-
-                    const bookedOnDate = await repository.findBookedAppointmentsForDateTx(
-                        tx,
-                        data.employee_id!,
-                        shiftBaseDate
-                    );
-
-                    if (shiftEndMin > 1440) {
-                        const nextDayAppts = await repository.findBookedAppointmentsForDateTx(
-                            tx,
-                            data.employee_id!,
-                            addDays(shiftBaseDate, 1)
-                        );
-                        bookedOnDate.push(...nextDayAppts);
-                    }
-
-                    const activeAppts = bookedOnDate.filter(
-                        (a) => a.status !== "CANCELLED" && a.status !== "NO_SHOW" && a.appointment_time
-                    );
-
-                    // "Today"/"now" in the BRANCH's own timezone - the same
-                    // zone getAvailableSlots uses, never a hardcoded IST.
-                    const isToday = formatDateOnly(shiftBaseDate) === getTodayIn(branchTz);
-                    const nowMinutes = getNowMinutesIn(branchTz);
-                    const baselineStart = isToday ? Math.max(blockStartMinutes, nowMinutes) : blockStartMinutes;
-
-                    const priorOrInSlot = activeAppts.filter((a) => {
-                        let aStart = timeToMinutes(a.appointment_time!);
-                        const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(shiftBaseDate);
-                        if (isNext || (aStart < shiftStartMin && shiftEndMin > 1440)) aStart += 1440;
-                        const aEnd = aStart + (a.duration_minutes ?? 10);
-                        return aStart < blockEndMinutes && aEnd > blockStartMinutes;
+                    const {
+                        effectiveAppointmentDate,
+                        finalAppointmentTime,
+                        calculatedStartMinutes,
+                        blockStartMinutes,
+                        blockEndMinutes
+                    } = await this.resolveWindowSlotStart(tx, {
+                        schedule,
+                        employeeId: data.employee_id!,
+                        branchTz,
+                        shiftBaseDate,
+                        requestedTimeStr: data.appointment_time,
+                        durationMinutes
                     });
-
-                    const latestPriorEnd = priorOrInSlot.length > 0
-                        ? Math.max(...priorOrInSlot.map((a) => {
-                            let aStart = timeToMinutes(a.appointment_time!);
-                            const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(shiftBaseDate);
-                            if (isNext || (aStart < shiftStartMin && shiftEndMin > 1440)) aStart += 1440;
-                            return aStart + (a.duration_minutes ?? 10);
-                        }))
-                        : blockStartMinutes;
-
-                    const calculatedStartMinutes = Math.max(baselineStart, latestPriorEnd);
-
-                    if (calculatedStartMinutes >= blockEndMinutes) {
-                        throw new Error("This 1-hour session window has no remaining available time slots.");
-                    }
-
-                    const subsequentAppts = activeAppts.filter((a) => {
-                        let aStart = timeToMinutes(a.appointment_time!);
-                        const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(shiftBaseDate);
-                        if (isNext || (aStart < shiftStartMin && shiftEndMin > 1440)) aStart += 1440;
-                        return aStart >= calculatedStartMinutes;
-                    });
-
-                    const nextBookedStart = subsequentAppts.length > 0
-                        ? Math.min(...subsequentAppts.map((a) => {
-                            let aStart = timeToMinutes(a.appointment_time!);
-                            const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(shiftBaseDate);
-                            if (isNext || (aStart < shiftStartMin && shiftEndMin > 1440)) aStart += 1440;
-                            return aStart;
-                        }))
-                        : shiftEndMin;
-
-                    const contiguousFreeMinutes = Math.max(0, nextBookedStart - calculatedStartMinutes);
-                    if (contiguousFreeMinutes < durationMinutes || calculatedStartMinutes + durationMinutes > shiftEndMin) {
-                        throw new Error("The requested consultation duration exceeds the available free time in this session.");
-                    }
-
-                    // Date Rollover for midnight (> 11:59 PM)
-                    const dayOffset = Math.floor(calculatedStartMinutes / 1440);
-                    const effectiveAppointmentDate = addDays(shiftBaseDate, dayOffset);
-                    const finalAppointmentTime = timeStringToDate(minutesToHHmm(calculatedStartMinutes % 1440));
 
                     const patientDuplicate =
                         await tx.appointment_history.findFirst(
@@ -1140,12 +1191,23 @@ export class AppointmentService {
                             tx
                         );
 
-                    const tokenNumber =
-                        await repository.generateTokenNumber(
+                    const isIpdOrChemo =
+                        String(data.reason_for_visit ?? "").trim().toUpperCase().includes("IPD") ||
+                        String(data.patient_visit_type ?? "").trim().toUpperCase().includes("IPD") ||
+                        String(data.patient_type ?? "").trim().toUpperCase().includes("IPD") ||
+                        String(data.patient_visit_type ?? "").trim().toUpperCase().includes("CHEMO") ||
+                        String(data.patient_visit_type ?? "").trim().toUpperCase().includes("DAYCARE") ||
+                        String(data.patient_type ?? "").trim().toUpperCase().includes("DAYCARE") ||
+                        String(data.patient_visit_type ?? "").trim().toUpperCase().includes("BED");
+
+                    const tokenNumber = isIpdOrChemo
+                        ? null
+                        : await repository.generateTokenNumber(
                             tx,
                             schedule.schedule_id,
                             effectiveAppointmentDate,
-                            data.employee_id
+                            data.employee_id,
+                            finalAppointmentTime
                         );
 
                     const appointment =
@@ -1448,11 +1510,22 @@ export class AppointmentService {
                 existing.appointment_time
             );
 
+        const durationChanged =
+            data.duration_minutes !== undefined &&
+            Number(data.duration_minutes) !== (existing.duration_minutes ?? 10);
+
+        const durationMinutes =
+            Number(data.duration_minutes) ||
+            existing.duration_minutes ||
+            DEFAULT_VISIT_DURATIONS[data.patient_visit_type ?? existing.Patient_visit_type ?? ""] ||
+            10;
+
         const scheduleChanged =
             !!data.employee_id ||
             !!data.branch_id ||
             !!data.appointment_date ||
-            !!data.appointment_time;
+            !!data.appointment_time ||
+            durationChanged;
 
         // A daycare booking's slot was capacity-checked against its ward
         // together with the daycare request -- moving it would bypass that.
@@ -1469,6 +1542,8 @@ export class AppointmentService {
             }
         }
 
+        const branchTz = await getBranchTimezone(branchId);
+
         return prisma.$transaction(
             async (tx) => {
 
@@ -1483,6 +1558,10 @@ export class AppointmentService {
 
                 let departmentName =
                     existing.department;
+
+                let effectiveAppointmentDate = appointmentDate;
+                let finalAppointmentTime = timeStringToDate(appointmentTimeStr);
+                let slotOrDoctorActuallyChanged = false;
 
                 if (scheduleChanged) {
 
@@ -1506,36 +1585,90 @@ export class AppointmentService {
                             appointmentTimeStr
                         );
 
-                    const appointmentTime =
-                        timeStringToDate(
-                            appointmentTimeStr
-                        );
+                    const shiftBaseDate = this.resolveShiftBaseDate(
+                        schedule,
+                        appointmentDate,
+                        appointmentTimeStr
+                    );
 
-                    const duplicate =
-                        await repository.findDuplicateAppointment(
-                            employeeId,
-                            appointmentDate,
-                            appointmentTime,
-                            appointmentNo
-                        );
-
-                    if (duplicate) {
-                        throw new Error(
-                            "This doctor already has an appointment at the selected date and time"
-                        );
-                    }
+                    const sameDoctorBranchDate =
+                        employeeId === existing.employee_id &&
+                        branchId === existing.branch_id &&
+                        formatDateOnly(appointmentDate) === formatDateOnly(existing.appointment_date);
+                    const sameExactTime =
+                        appointmentTimeStr === formatTimeOfDay(existing.appointment_time);
+                    const preserveExactTimeIfFree =
+                        sameDoctorBranchDate &&
+                        sameExactTime &&
+                        existing.status !== APPOINTMENT_STATUS.CANCELLED &&
+                        existing.status !== APPOINTMENT_STATUS.NO_SHOW;
 
                     await repository.lockDoctorSchedule(
                         tx,
                         schedule.schedule_id
                     );
 
-                    tokenNumber =
-                        await repository.generateTokenNumber(
+                    const resolved = await this.resolveWindowSlotStart(tx, {
+                        schedule,
+                        employeeId,
+                        branchTz,
+                        shiftBaseDate,
+                        requestedTimeStr: appointmentTimeStr,
+                        durationMinutes,
+                        excludeAppointmentId: appointmentNo,
+                        preserveExactTimeIfFree
+                    });
+
+                    effectiveAppointmentDate = resolved.effectiveAppointmentDate;
+                    finalAppointmentTime = resolved.finalAppointmentTime;
+
+                    const patientDuplicate = await tx.appointment_history.findFirst({
+                        where: {
+                            patient_id: existing.patient_id,
+                            appointment_date: effectiveAppointmentDate,
+                            appointment_time: finalAppointmentTime,
+                            appointment_id: { not: appointmentNo },
+                            status: { notIn: ["CANCELLED", "NO_SHOW"] }
+                        }
+                    });
+
+                    if (patientDuplicate) {
+                        throw new Error(
+                            "This patient already has an active appointment at the selected date and time"
+                        );
+                    }
+
+                    const finalTimeChanged =
+                        formatTimeOfDay(finalAppointmentTime) !== formatTimeOfDay(existing.appointment_time) ||
+                        formatDateOnly(effectiveAppointmentDate) !== formatDateOnly(existing.appointment_date) ||
+                        employeeId !== existing.employee_id;
+                    slotOrDoctorActuallyChanged =
+                        finalTimeChanged ||
+                        branchId !== existing.branch_id ||
+                        !resolved.usedExactPreservedTime;
+
+                    const isIpdOrChemo =
+                        String(data.reason_for_visit ?? existing.reason_for_visit ?? "").trim().toUpperCase().includes("IPD") ||
+                        String(data.patient_visit_type ?? existing.Patient_visit_type ?? "").trim().toUpperCase().includes("IPD") ||
+                        String(data.patient_type ?? existing.Patient_type ?? "").trim().toUpperCase().includes("IPD") ||
+                        String(data.patient_visit_type ?? existing.Patient_visit_type ?? "").trim().toUpperCase().includes("CHEMO") ||
+                        String(data.patient_visit_type ?? existing.Patient_visit_type ?? "").trim().toUpperCase().includes("DAYCARE") ||
+                        String(data.patient_type ?? existing.Patient_type ?? "").trim().toUpperCase().includes("DAYCARE") ||
+                        String(data.patient_visit_type ?? existing.Patient_visit_type ?? "").trim().toUpperCase().includes("BED");
+
+                    if (isIpdOrChemo) {
+                        tokenNumber = null;
+                    } else if (finalTimeChanged || !existing.token_number) {
+                        tokenNumber = await repository.generateTokenNumber(
                             tx,
                             schedule.schedule_id,
-                            appointmentDate
+                            effectiveAppointmentDate,
+                            employeeId,
+                            finalAppointmentTime,
+                            null,
+                            appointmentNo
                         );
+                    }
 
                     scheduleId =
                         schedule.schedule_id;
@@ -1548,19 +1681,16 @@ export class AppointmentService {
                         null;
                 }
 
-                const appointmentTime =
-                    timeStringToDate(
-                        appointmentTimeStr
-                    );
-
                 const updateData:
                     Prisma.appointment_historyUncheckedUpdateInput =
                 {
                     appointment_date:
-                        appointmentDate,
+                        effectiveAppointmentDate,
 
                     appointment_time:
-                        appointmentTime,
+                        finalAppointmentTime,
+
+                    ...(data.duration_minutes !== undefined ? { duration_minutes: durationMinutes } : {}),
 
                     reason_for_visit:
                         data.reason_for_visit,
@@ -1598,8 +1728,9 @@ export class AppointmentService {
                     updateData.department =
                         departmentName;
 
-                    updateData.status =
-                        "RESCHEDULED";
+                    if (slotOrDoctorActuallyChanged || data.employee_id || data.appointment_date || data.appointment_time) {
+                        updateData.status = "RESCHEDULED";
+                    }
                 }
 
                 const updated =
@@ -1699,14 +1830,9 @@ export class AppointmentService {
                         cancelledBy || "SYSTEM"
                     );
 
-                    // Recalculate doctor timeline to close the gap and pull subsequent appointments forward
-                    if (existing.employee_id && existing.appointment_date) {
-                        await this.recalculateDoctorDailyTimeline(
-                            tx,
-                            existing.employee_id,
-                            existing.appointment_date
-                        );
-                    }
+                    // Per hourly slot token design: cancellations preserve subsequent patients at their
+                    // original booked times without auto-shifting the doctor's timeline forward.
+                    // The cancelled time slot remains vacant/available for new bookings.
 
                     return updated;
                 })
@@ -1990,6 +2116,15 @@ export class AppointmentService {
                         endMinutes += 1440;
                     }
 
+                    const sortedIntervals = activeAppts
+                        .map((a) => {
+                            let m = timeToMinutes(a.appointment_time!);
+                            const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(appointmentDate);
+                            if (isNext || (m < startMinutes && endMinutes > 1440)) m += 1440;
+                            return { start: m, end: m + (a.duration_minutes ?? 10) };
+                        })
+                        .sort((a, b) => a.start - b.start);
+
                     const shiftSlots: any[] = [];
                     const SLOT_DURATION = 60; // 1-Hour Default Sessions
 
@@ -1998,48 +2133,19 @@ export class AppointmentService {
                         const capacityMinutes = pEnd - pStart;
 
                         const isPast = isToday && (pEnd <= nowMinutes);
-                        const baselineStart = isToday ? Math.max(pStart, nowMinutes) : pStart;
+                        const baselineStart = pStart;
 
-                        // Appointments overlapping or prior in this shift
-                        const priorOrInSlot = activeAppts.filter((a) => {
-                            let m = timeToMinutes(a.appointment_time!);
-                            const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(appointmentDate);
-                            if (isNext || (m < startMinutes && endMinutes > 1440)) m += 1440;
-                            const aEnd = m + (a.duration_minutes ?? 10);
-                            return m < pEnd && aEnd > pStart;
-                        });
-
-                        const latestPriorEnd = priorOrInSlot.length > 0
-                            ? Math.max(...priorOrInSlot.map((a) => {
-                                let m = timeToMinutes(a.appointment_time!);
-                                const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(appointmentDate);
-                                if (isNext || (m < startMinutes && endMinutes > 1440)) m += 1440;
-                                return m + (a.duration_minutes ?? 10);
-                            }))
-                            : pStart;
-
-                        const candidateStart = Math.max(baselineStart, latestPriorEnd);
-
-                        // Find subsequent booked appointment starting at or after candidateStart
-                        const subsequentAppts = activeAppts.filter((a) => {
-                            let m = timeToMinutes(a.appointment_time!);
-                            const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(appointmentDate);
-                            if (isNext || (m < startMinutes && endMinutes > 1440)) m += 1440;
-                            return m >= candidateStart;
-                        });
-
-                        const nextBookedStart = subsequentAppts.length > 0
-                            ? Math.min(...subsequentAppts.map((a) => {
-                                let m = timeToMinutes(a.appointment_time!);
-                                const isNext = formatDateOnly(a.appointment_date) !== formatDateOnly(appointmentDate);
-                                if (isNext || (m < startMinutes && endMinutes > 1440)) m += 1440;
-                                return m;
-                            }))
-                            : endMinutes;
-
-                        // Contiguous free space starting from candidateStart (including spilling if next slot is empty)
-                        const contiguousFreeMinutes = Math.max(0, nextBookedStart - candidateStart);
-                        const hasSufficientSpace = contiguousFreeMinutes >= requestedDuration && (candidateStart + requestedDuration <= endMinutes);
+                        const {
+                            candidateStart,
+                            contiguousFreeMinutes,
+                            hasSufficientSpace
+                        } = findEarliestGapInWindow(
+                            baselineStart,
+                            pEnd,
+                            endMinutes,
+                            requestedDuration,
+                            sortedIntervals
+                        );
 
                         const isCompleted = isPast || (candidateStart >= pEnd) || !hasSufficientSpace;
                         const isAvailable = !isCompleted;
@@ -2054,13 +2160,11 @@ export class AppointmentService {
                         const timeStr = `${String(startH).padStart(2, "0")}:${String(startM).padStart(2, "0")}`;
                         const endTimeStr = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
 
-                        const displayStart = (isToday && isAvailable) ? Math.max(normStart, candidateStart % 1440) : normStart;
-
                         const dateOffset = Math.floor(pStart / 1440);
                         const slotDate = formatDateOnly(addDays(appointmentDate, dateOffset));
                         const isNextDay = dateOffset > 0;
 
-                        const label = `${formatMinutesTo12Hour(displayStart)} - ${formatMinutesTo12Hour(normEnd)}${isNextDay ? " (+1 day)" : ""}`;
+                        const label = `${formatMinutesTo12Hour(normStart)} - ${formatMinutesTo12Hour(normEnd)}${isNextDay ? " (+1 day)" : ""}`;
                         const estimatedStartLabel = formatMinutesTo12Hour(candidateStart % 1440);
 
                         const phaseNumber = globalPhaseCounter++;
@@ -2687,10 +2791,8 @@ export class AppointmentService {
                 }
 
                 let targetStartMin = currentMinutes;
-                if (isToday) {
-                    targetStartMin = Math.max(targetStartMin, nowMinutes);
-                }
-                const newStartMin = targetStartMin;
+                // Never pull non-overlapping appointments earlier into vacant gaps
+                const newStartMin = Math.max(currentApptMin, targetStartMin);
                 if (newStartMin !== currentApptMin) {
                     const newTimeDate = timeStringToDate(minutesToHHmm(newStartMin % 1440));
                     await tx.appointment_history.update({
@@ -2771,94 +2873,112 @@ export class AppointmentService {
             const isToday = formatDateOnly(sandwiched.appointment_date) === getTodayIn(branchTz);
             const nowMinutes = getNowMinutesIn(branchTz);
 
-        const allDayAppts = await tx.appointment_history.findMany({
+            const dayOfWeek = toDayOfWeek(sandwiched.appointment_date);
+            const daySchedules = await tx.doctor_schedule.findMany({
                 where: {
                     employee_id: sandwiched.employee_id,
-                    appointment_date: sandwiched.appointment_date
+                    day_of_week: dayOfWeek,
+                    is_active: true
                 },
-                orderBy: { appointment_time: "asc" }
+                orderBy: { start_time: "asc" }
             });
 
-            let shiftStartMin = 10 * 60;
-            if (sandwiched.schedule_id) {
-                const sched = await tx.doctor_schedule.findUnique({
-                    where: { schedule_id: sandwiched.schedule_id }
+            // Determine target shift from anchor appointment (if SPECIFIC) else sandwiched's own schedule
+            const anchorAppt =
+                insertAfterAppointmentNo && insertAfterAppointmentNo !== "NEXT_IN_LINE"
+                    ? activeAppts.find((a) => a.appointment_id === insertAfterAppointmentNo)
+                    : undefined;
+
+            const targetScheduleId = anchorAppt?.schedule_id ?? sandwiched.schedule_id ?? null;
+            const targetSchedule = targetScheduleId
+                ? daySchedules.find((s) => s.schedule_id === targetScheduleId) ??
+                  (await tx.doctor_schedule.findUnique({ where: { schedule_id: targetScheduleId } }))
+                : daySchedules[0] ?? null;
+
+            let shiftStartMin = 9 * 60;
+            let shiftEndMin = 24 * 60;
+            if (targetSchedule?.start_time && targetSchedule?.end_time) {
+                shiftStartMin = timeToMinutes(targetSchedule.start_time);
+                shiftEndMin = timeToMinutes(targetSchedule.end_time);
+                if (shiftEndMin <= shiftStartMin) shiftEndMin += 1440;
+            } else if (anchorAppt?.appointment_time) {
+                shiftStartMin = Math.floor(timeToMinutes(anchorAppt.appointment_time) / 60) * 60;
+            } else if (sandwiched.appointment_time) {
+                shiftStartMin = Math.floor(timeToMinutes(sandwiched.appointment_time) / 60) * 60;
+            }
+
+            // Filter active appointments strictly to this shift so other shifts are never touched
+            const shiftActiveAppts = activeAppts
+                .filter((a) => {
+                    if (targetScheduleId && a.schedule_id) {
+                        return a.schedule_id === targetScheduleId;
+                    }
+                    if (!a.appointment_time) return false;
+                    let m = timeToMinutes(a.appointment_time);
+                    if (shiftEndMin > 1440 && m < shiftStartMin) m += 1440;
+                    return m >= shiftStartMin && m < shiftEndMin;
+                })
+                .map((a) => {
+                    let startMin = a.appointment_time ? timeToMinutes(a.appointment_time) : shiftStartMin;
+                    if (shiftEndMin > 1440 && startMin < shiftStartMin) startMin += 1440;
+                    return {
+                        appointment_id: a.appointment_id,
+                        startMin,
+                        duration: a.duration_minutes ?? 10,
+                        status: a.status,
+                        token_number: a.token_number
+                    };
                 });
-                if (sched?.start_time) {
-                    shiftStartMin = timeToMinutes(sched.start_time);
-                }
-            } else if (activeAppts.length > 0 && activeAppts[0].appointment_time) {
-                shiftStartMin = Math.floor(timeToMinutes(activeAppts[0].appointment_time) / 60) * 60;
-            }
-            if (allDayAppts.length > 0 && allDayAppts[0].appointment_time) {
-                shiftStartMin = Math.min(shiftStartMin, timeToMinutes(allDayAppts[0].appointment_time));
-            }
 
-            const newQueue: any[] = [...activeAppts];
-            const dur = sandwiched.duration_minutes ?? 10;
+            const targetDur = sandwiched.duration_minutes ?? 10;
+            const plan = computeSandwichPlan({
+                targetDuration: targetDur,
+                targetToken: sandwiched.token_number,
+                shiftStartMin,
+                isToday,
+                nowMinutes,
+                insertAfterId: insertAfterAppointmentNo,
+                shiftActiveAppts,
+                daySchedules
+            });
 
-            if (insertAfterAppointmentNo && insertAfterAppointmentNo !== "NEXT_IN_LINE") {
-                const targetIdx = newQueue.findIndex(a => a.appointment_id === insertAfterAppointmentNo);
-                if (targetIdx !== -1) {
-                    newQueue.splice(targetIdx + 1, 0, sandwiched);
-                } else {
-                    newQueue.push(sandwiched);
-                }
-            } else {
-                let insertIdx = 0;
-                for (let i = 0; i < newQueue.length; i++) {
-                    const st = newQueue[i].status;
-                    if (st === APPOINTMENT_STATUS.COMPLETED || st === APPOINTMENT_STATUS.IN_CONSULTATION) {
-                        insertIdx = i + 1;
-                    }
-                }
-                newQueue.splice(insertIdx, 0, sandwiched);
+            const targetTimeDate = timeStringToDate(minutesToHHmm(plan.sandwichedStartMin % 1440));
+            const targetUpdateData: any = {
+                appointment_time: targetTimeDate,
+                token_number: plan.sandwichedToken
+            };
+            if (targetScheduleId && targetScheduleId !== sandwiched.schedule_id) {
+                targetUpdateData.schedule_id = targetScheduleId;
             }
 
-            let currentMinutes = shiftStartMin;
-            const updatedQueueSummary: any[] = [];
+            await tx.appointment_history.update({
+                where: { appointment_id: appointmentNo },
+                data: targetUpdateData
+            });
 
-            for (const appt of newQueue) {
-                const apptDur = appt.duration_minutes ?? 10;
-                const isTarget = appt.appointment_id === appointmentNo;
-
-                if (!isTarget && (appt.status === APPOINTMENT_STATUS.COMPLETED || appt.status === APPOINTMENT_STATUS.IN_CONSULTATION)) {
-                    if (appt.appointment_time) {
-                        const existingStart = timeToMinutes(appt.appointment_time);
-                        currentMinutes = Math.max(currentMinutes, existingStart + apptDur);
-                    }
-                    continue;
+            const updatedQueueSummary: any[] = [
+                {
+                    appointment_id: appointmentNo,
+                    token_number: plan.sandwichedToken,
+                    start_time: minutesToHHmm(plan.sandwichedStartMin % 1440),
+                    duration_minutes: targetDur,
+                    status: APPOINTMENT_STATUS.SCHEDULED
                 }
+            ];
 
-                let targetStartMin = currentMinutes;
-                if (isToday) {
-                    targetStartMin = Math.max(targetStartMin, nowMinutes);
-                }
-                const newStartMin = targetStartMin;
-                const newTimeDate = timeStringToDate(minutesToHHmm(newStartMin % 1440));
-
-                const updateData: any = {
-                    appointment_time: newTimeDate
-                };
-
-                if (isTarget) {
-                    updateData.status = APPOINTMENT_STATUS.SCHEDULED;
-                }
-
+            for (const upd of plan.downstreamUpdates) {
+                const newTimeDate = timeStringToDate(minutesToHHmm(upd.newStartMin % 1440));
                 await tx.appointment_history.update({
-                    where: { appointment_id: appt.appointment_id },
-                    data: updateData
+                    where: { appointment_id: upd.appointment_id },
+                    data: { appointment_time: newTimeDate }
                 });
-
                 updatedQueueSummary.push({
-                    appointment_id: appt.appointment_id,
-                    token_number: appt.token_number,
-                    start_time: minutesToHHmm(newStartMin % 1440),
-                    duration_minutes: apptDur,
-                    status: updateData.status || appt.status
+                    appointment_id: upd.appointment_id,
+                    token_number: upd.token_number,
+                    start_time: minutesToHHmm(upd.newStartMin % 1440),
+                    duration_minutes: upd.duration,
+                    status: upd.status
                 });
-
-                currentMinutes = newStartMin + apptDur;
             }
 
             return {

@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import * as auditService from "./audit.service";
 
@@ -29,7 +30,7 @@ export class AuditController {
 
         } catch (error: any) {
 
-            return res.status(400).json({ success: false, message: error.message });
+            return handleControllerError(res, error, 400);
 
         }
 

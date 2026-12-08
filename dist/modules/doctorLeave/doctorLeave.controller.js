@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DoctorLeaveController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const doctorLeave_service_1 = require("./doctorLeave.service");
 const doctorLeave_constants_1 = require("./doctorLeave.constants");
@@ -31,10 +32,7 @@ class DoctorLeaveController {
         }
         catch (error) {
             console.error(error);
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     };
     approveLeave = async (req, res) => {
@@ -60,10 +58,7 @@ class DoctorLeaveController {
         }
         catch (error) {
             console.error(error);
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     };
     rejectLeave = async (req, res) => {
@@ -88,10 +83,7 @@ class DoctorLeaveController {
         }
         catch (error) {
             console.error(error);
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     };
     getDoctorLeaves = async (req, res) => {
@@ -111,10 +103,7 @@ class DoctorLeaveController {
         }
         catch (error) {
             console.error(error);
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     };
     queueRescheduleForLeave = async (req, res) => {
@@ -144,10 +133,7 @@ class DoctorLeaveController {
         }
         catch (error) {
             console.error(error);
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     };
     getLeaveConflicts = async (req, res) => {
@@ -172,10 +158,7 @@ class DoctorLeaveController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     };
 }

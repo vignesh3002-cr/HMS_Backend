@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DutyRosterController = void 0;
+const error_middleware_1 = require("../../../middleware/error.middleware");
 const dutyRoster_service_1 = require("./dutyRoster.service");
 class DutyRosterController {
     service;
@@ -20,7 +21,7 @@ class DutyRosterController {
             res.json({ success: true, data: staff });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getBranchShifts(req, res) {
@@ -30,7 +31,7 @@ class DutyRosterController {
             res.json({ success: true, data: shifts });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async createBranchShift(req, res) {
@@ -39,7 +40,7 @@ class DutyRosterController {
             res.status(201).json({ success: true, data: shift });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateBranchShift(req, res) {
@@ -49,7 +50,7 @@ class DutyRosterController {
             res.json({ success: true, data: shift });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getTemplates(req, res) {
@@ -59,7 +60,7 @@ class DutyRosterController {
             res.json({ success: true, data: templates });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async upsertTemplate(req, res) {
@@ -69,7 +70,7 @@ class DutyRosterController {
             res.json({ success: true, data: template });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deleteTemplate(req, res) {
@@ -79,7 +80,7 @@ class DutyRosterController {
             res.json({ success: true, message: "Template deleted successfully" });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getRoster(req, res) {
@@ -89,7 +90,7 @@ class DutyRosterController {
             res.json({ success: true, data: roster });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async upsertRosterEntry(req, res) {
@@ -99,7 +100,7 @@ class DutyRosterController {
             res.json({ success: true, data: entry });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async deleteRosterEntry(req, res) {
@@ -109,7 +110,7 @@ class DutyRosterController {
             res.json({ success: true, message: "Roster entry deleted successfully" });
         }
         catch (error) {
-            res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

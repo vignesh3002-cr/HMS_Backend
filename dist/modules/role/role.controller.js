@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RoleController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const prisma_1 = __importDefault(require("../../config/prisma"));
 class RoleController {
     async listRoles(req, res) {
@@ -38,7 +39,7 @@ class RoleController {
             });
         }
         catch (error) {
-            return res.status(500).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async updateRole(req, res) {
@@ -82,7 +83,7 @@ class RoleController {
             if (error?.code === "P2025") {
                 return res.status(404).json({ success: false, message: "Role not found" });
             }
-            return res.status(400).json({ success: false, message: error.message });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

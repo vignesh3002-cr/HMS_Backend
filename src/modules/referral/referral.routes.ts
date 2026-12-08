@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Router } from "express";
 import prisma from "../../config/prisma";
 
@@ -30,7 +31,7 @@ router.get("/types", async (req, res) => {
     );
     res.json({ success: true, data: distinctTypes });
   } catch (err: any) {
-    res.status(500).json({ success: false, message: err.message });
+    return handleControllerError(res, err, 500);
   }
 });
 
@@ -156,7 +157,7 @@ router.get("/options", async (req, res) => {
       },
     });
   } catch (err: any) {
-    res.status(500).json({ success: false, message: err.message });
+    return handleControllerError(res, err, 500);
   }
 });
 

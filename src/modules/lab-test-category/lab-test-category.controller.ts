@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import service from "./lab-test-category.service";
@@ -27,10 +28,7 @@ class LabTestCategoryController {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -49,10 +47,7 @@ class LabTestCategoryController {
 
         } catch (error: any) {
 
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 500);
 
         }
 
@@ -71,10 +66,7 @@ class LabTestCategoryController {
 
         } catch (error: any) {
 
-            return res.status(404).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 404);
 
         }
 
@@ -103,10 +95,7 @@ class LabTestCategoryController {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 
@@ -125,10 +114,7 @@ class LabTestCategoryController {
 
         } catch (error: any) {
 
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return handleControllerError(res, error, 400);
 
         }
 

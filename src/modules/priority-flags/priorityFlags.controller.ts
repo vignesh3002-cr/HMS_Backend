@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { PriorityFlagsService } from "./priorityFlags.service";
 
@@ -34,10 +35,7 @@ export class PriorityFlagsController {
         data: flags,
       });
     } catch (error: any) {
-      return res.status(500).json({
-        success: false,
-        message: error.message || "Failed to retrieve priority flags",
-      });
+      return handleControllerError(res, error, 500);
     }
   }
 }

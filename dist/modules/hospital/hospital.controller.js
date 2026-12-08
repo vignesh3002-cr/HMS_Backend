@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.HospitalController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_validator_1 = require("express-validator");
 const hospital_service_1 = require("./hospital.service");
 const service = new hospital_service_1.HospitalService();
@@ -28,10 +29,7 @@ class HospitalController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message || "Failed to create hospital",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getHospital(req, res) {
@@ -57,10 +55,7 @@ class HospitalController {
             });
         }
         catch (error) {
-            return res.status(error.status || 500).json({
-                success: false,
-                message: error.message || "Failed to fetch hospital",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async getAllHospitals(req, res) {
@@ -81,10 +76,7 @@ class HospitalController {
             });
         }
         catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message || "Failed to fetch hospitals",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 500);
         }
     }
     async updateHospital(req, res) {
@@ -105,10 +97,7 @@ class HospitalController {
             });
         }
         catch (error) {
-            return res.status(error.status || 400).json({
-                success: false,
-                message: error.message || "Failed to update hospital",
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

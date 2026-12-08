@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserController = void 0;
+const error_middleware_1 = require("../../../middleware/error.middleware");
 const user_service_1 = require("./user.service");
 const userService = new user_service_1.UserService();
 class UserController {
@@ -14,10 +15,7 @@ class UserController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmployeeController = void 0;
+const error_middleware_1 = require("../../middleware/error.middleware");
 const employee_service_1 = require("./employee.service");
 const prisma_1 = __importDefault(require("../../config/prisma"));
 const authorize_1 = require("../../middleware/authorize");
@@ -50,10 +51,7 @@ class EmployeeController {
             catch (logErr) {
                 console.error("Failed to log createEmployee error", logErr);
             }
-            return res.status(400).json({
-                success: false,
-                message: error.message,
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateEmployee(req, res) {
@@ -65,10 +63,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async softDeleteSchedule(req, res) {
@@ -80,10 +75,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message || "Failed to delete schedule slot"
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async softDeleteEmployee(req, res) {
@@ -95,10 +87,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async restoreEmployee(req, res) {
@@ -110,10 +99,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getAllEmployees(req, res) {
@@ -158,10 +144,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async updateEmployeePhoto(req, res) {
@@ -181,10 +164,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     // GET /employees/me — the signed-in user's own full profile. Must be
@@ -217,10 +197,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
     async getEmployeeById(req, res) {
@@ -254,10 +231,7 @@ class EmployeeController {
             });
         }
         catch (error) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return (0, error_middleware_1.handleControllerError)(res, error, 400);
         }
     }
 }

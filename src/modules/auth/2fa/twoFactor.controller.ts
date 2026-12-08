@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { twoFactorService } from "./twoFactor.service";
 
@@ -21,7 +22,7 @@ export class TwoFactorController {
       const status = await twoFactorService.getStatus(userId);
       res.status(200).json({ success: true, data: status });
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -31,7 +32,7 @@ export class TwoFactorController {
       const result = await twoFactorService.setupTotp(userId);
       res.status(200).json({ success: true, data: result });
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -46,7 +47,7 @@ export class TwoFactorController {
       const result = await twoFactorService.confirmTotp(userId, secret, code);
       res.status(200).json({ success: true, data: result });
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -61,7 +62,7 @@ export class TwoFactorController {
       const result = await twoFactorService.disableTwoFactor(userId, password);
       res.status(200).json({ success: true, data: result });
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -72,7 +73,7 @@ export class TwoFactorController {
       const result = await twoFactorService.sendAlternateEmailOtp(userId, alternateEmail);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -83,7 +84,7 @@ export class TwoFactorController {
       const result = await twoFactorService.confirmAlternateEmail(userId, alternateEmail, code);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -93,7 +94,7 @@ export class TwoFactorController {
       const result = await twoFactorService.removeAlternateEmail(userId);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -104,7 +105,7 @@ export class TwoFactorController {
       const result = await twoFactorService.sendAlternateMobileOtp(userId, alternateMobile, Boolean(viaWhatsApp));
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -115,7 +116,7 @@ export class TwoFactorController {
       const result = await twoFactorService.confirmAlternateMobile(userId, alternateMobile, code);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -125,7 +126,7 @@ export class TwoFactorController {
       const result = await twoFactorService.removeAlternateMobile(userId);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -135,7 +136,7 @@ export class TwoFactorController {
       const result = await twoFactorService.updatePreferences(userId, req.body);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -149,7 +150,7 @@ export class TwoFactorController {
       const data = await twoFactorService.getAvailableLoginMethods(username);
       res.status(200).json({ success: true, data });
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -163,7 +164,7 @@ export class TwoFactorController {
       const result = await twoFactorService.resendLoginOtp(username, channel);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -177,7 +178,7 @@ export class TwoFactorController {
       const result = await twoFactorService.verifyCustomLoginFactor(username, code, method);
       res.status(200).json({ success: true, data: result });
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -192,7 +193,7 @@ export class TwoFactorController {
       const result = await twoFactorService.requestPasswordChangeOtp(userId, oldPassword, channel);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -207,7 +208,7 @@ export class TwoFactorController {
       const result = await twoFactorService.verifyPasswordChangeOtp(userId, code);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -222,7 +223,7 @@ export class TwoFactorController {
       const result = await twoFactorService.finalizePasswordChange(userId, oldPassword, newPassword);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -232,7 +233,7 @@ export class TwoFactorController {
       const result = await twoFactorService.requestAddAlternateAuthOtp(userId);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -247,7 +248,7 @@ export class TwoFactorController {
       const result = await twoFactorService.verifyAddAlternateAuthOtp(userId, code);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -261,7 +262,7 @@ export class TwoFactorController {
       const result = await twoFactorService.requestForgotPasswordOtp(username);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -275,7 +276,7 @@ export class TwoFactorController {
       const result = await twoFactorService.verifyForgotPasswordOtp(username, code);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 
@@ -289,7 +290,7 @@ export class TwoFactorController {
       const result = await twoFactorService.finalizeForgotPassword(username, resetToken, newPassword);
       res.status(200).json(result);
     } catch (err: any) {
-      res.status(400).json({ success: false, message: err.message });
+      handleControllerError(res, err, 400);
     }
   }
 }

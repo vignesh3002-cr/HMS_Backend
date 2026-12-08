@@ -10,7 +10,7 @@ export const createAppointmentValidation = [
         .withMessage("Patient is required"),
 
     body("employee_id")
-        .if((_val: any, { req }: any) => req.body.patient_visit_type !== "Lab Visit")
+        .if((_val: any, { req }: any) => req.body.patient_visit_type !== "Chemotherapy" && req.body.patient_visit_type !== "Daycare")
         .notEmpty()
         .withMessage("Doctor is required"),
 
@@ -57,6 +57,11 @@ export const createAppointmentValidation = [
     body("patient_visit_type")
         .optional()
         .isString(),
+
+    body("duration_minutes")
+        .optional()
+        .isInt({ min: 5, max: 240 })
+        .withMessage("Duration must be between 5 and 240 minutes"),
 
     body("schedule_id")
         .optional()
@@ -110,6 +115,11 @@ export const updateAppointmentValidation = [
     body("patient_visit_type")
         .optional()
         .isString(),
+
+    body("duration_minutes")
+        .optional()
+        .isInt({ min: 5, max: 240 })
+        .withMessage("Duration must be between 5 and 240 minutes"),
 
     body("schedule_id")
         .optional()

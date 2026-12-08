@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { LabResultService } from "./lab-result.service";
 
@@ -13,10 +14,7 @@ export class LabResultController {
         data: results
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -29,10 +27,7 @@ export class LabResultController {
         data: result
       });
     } catch (error: any) {
-      return res.status(404).json({
-        success: false,
-        message: error.message
-      });
+      return handleControllerError(res, error, 404);
     }
   }
 
@@ -44,10 +39,7 @@ export class LabResultController {
         data: result
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -71,10 +63,7 @@ export class LabResultController {
       });
     } catch (error: any) {
       console.error("Batch save error:", error);
-      return res.status(400).json({
-        success: false,
-        message: error.message || "Failed to batch save lab results"
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -87,10 +76,7 @@ export class LabResultController {
         data: updated
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -103,10 +89,7 @@ export class LabResultController {
         message: "Lab result deleted successfully"
       });
     } catch (error: any) {
-      return res.status(400).json({
-        success: false,
-        message: error.message
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 }

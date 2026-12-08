@@ -1,3 +1,4 @@
+import { handleControllerError } from "../../middleware/error.middleware";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { HospitalService } from "./hospital.service";
@@ -30,10 +31,7 @@ export class HospitalController {
         data: hospital,
       });
     } catch (error: any) {
-      return res.status(error.status || 400).json({
-        success: false,
-        message: error.message || "Failed to create hospital",
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 
@@ -61,10 +59,7 @@ export class HospitalController {
         data: hospital,
       });
     } catch (error: any) {
-      return res.status(error.status || 500).json({
-        success: false,
-        message: error.message || "Failed to fetch hospital",
-      });
+      return handleControllerError(res, error, 500);
     }
   }
 
@@ -87,10 +82,7 @@ export class HospitalController {
         },
       });
     } catch (error: any) {
-      return res.status(500).json({
-        success: false,
-        message: error.message || "Failed to fetch hospitals",
-      });
+      return handleControllerError(res, error, 500);
     }
   }
 
@@ -113,10 +105,7 @@ export class HospitalController {
         data: hospital,
       });
     } catch (error: any) {
-      return res.status(error.status || 400).json({
-        success: false,
-        message: error.message || "Failed to update hospital",
-      });
+      return handleControllerError(res, error, 400);
     }
   }
 }

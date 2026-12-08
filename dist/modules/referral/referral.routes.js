@@ -3,6 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const error_middleware_1 = require("../../middleware/error.middleware");
 const express_1 = require("express");
 const prisma_1 = __importDefault(require("../../config/prisma"));
 const router = (0, express_1.Router)();
@@ -27,7 +28,7 @@ router.get("/types", async (req, res) => {
         res.json({ success: true, data: distinctTypes });
     }
     catch (err) {
-        res.status(500).json({ success: false, message: err.message });
+        return (0, error_middleware_1.handleControllerError)(res, err, 500);
     }
 });
 // GET /referral/options?type=Hospital
@@ -156,7 +157,7 @@ router.get("/options", async (req, res) => {
         });
     }
     catch (err) {
-        res.status(500).json({ success: false, message: err.message });
+        return (0, error_middleware_1.handleControllerError)(res, err, 500);
     }
 });
 exports.default = router;
