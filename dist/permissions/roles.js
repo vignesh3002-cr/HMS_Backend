@@ -33,4 +33,4 @@ exports.TOP_LEVEL_ADMIN_ROLES = [exports.SYSTEM_OWNER, exports.SUPER_ADMIN, expo
 exports.BRANCH_ADMIN_ROLES = [...exports.TOP_LEVEL_ADMIN_ROLES, exports.BRANCH_ADMIN];
 exports.ADMIN_ROLES = [...exports.TOP_LEVEL_ADMIN_ROLES, exports.ADMIN];
 exports.LOGIN_ENABLED_ROLES = [...exports.TOP_LEVEL_ADMIN_ROLES, exports.BRANCH_ADMIN, exports.ADMIN, exports.DOCTOR, exports.NURSE, exports.RECEPTIONIST, exports.PHARMACIST, exports.LAB_TECHNICIAN, exports.PATIENT];
-exports.BRANCH_RESTRICTED_ROLES = [exports.BRANCH_ADMIN, exports.ADMIN];
+exports.BRANCH_RESTRICTED_ROLES = [exports.BRANCH_ADMIN, exports.ADMIN, exports.NURSE];

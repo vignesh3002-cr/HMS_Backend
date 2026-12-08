@@ -926,7 +926,7 @@ export class AppointmentService {
                             appointment_date: appointmentDate,
                         }
                     });
-                    const tokenNumber = countToday + 1;
+                    const tokenNumber = String(countToday + 1);
 
                     const appointment = await repository.createAppointment(
                         tx,
@@ -1252,6 +1252,14 @@ export class AppointmentService {
 
         if (isIpd && bookedAppointment?.appointment_id) {
             try {
+                const vtUpper = String(data.patient_visit_type ?? "").trim().toUpperCase();
+                const isDaycare =
+                    data.patient_type?.toUpperCase() === "DAYCARE" || vtUpper === "DAYCARE";
+                const admissionType = isDaycare
+                    ? "Daycare"
+                    : vtUpper.includes("EMERGENCY")
+                    ? "EMERGENCY"
+                    : "REGULAR";
                 const ipdService = new IpdService();
                 await ipdService.createAdmission(
                     {
@@ -1260,9 +1268,15 @@ export class AppointmentService {
                         branch_id: data.branch_id,
                         department_id: data.department_id,
                         employee_id: data.employee_id,
-                        admission_type: data.patient_type?.toUpperCase() === "DAYCARE" ? "Daycare" : "REGULAR",
-                        is_daycare: data.patient_type?.toUpperCase() === "DAYCARE",
-                        provisional_diagnosis: data.reason_for_visit || "IPD Admission",
+                        admission_type: admissionType,
+                        is_daycare: isDaycare,
+                        payment_mode: data.ipd_payment_mode || undefined,
+                        expected_stay_days: data.expected_stay_days ?? undefined,
+                        advance_amount: data.advance_amount ?? undefined,
+                        provisional_diagnosis:
+                            data.provisional_diagnosis?.trim() ||
+                            data.reason_for_visit ||
+                            "IPD Admission",
                     },
                     createdBy
                 );
@@ -2103,7 +2117,8 @@ export class AppointmentService {
      */
     async getDoctorSlotSummary(
         employeeId: string,
-        dateStr: string
+        dateStr: string,
+        branchId?: string | null
     ) {
 
         const employee =
@@ -2235,22 +2250,26 @@ export class AppointmentService {
 
         let totalSlots = 0;
 
+        const scopedBranchIds = branchId
+            ? (branchIds.has(branchId) ? [branchId] : [])
+            : Array.from(branchIds);
+
         for (
-            const branchId
-            of branchIds
+            const scopedBranchId
+            of scopedBranchIds
         ) {
 
             const normalSchedules =
                 await repository.findActiveDoctorSchedules(
                     employeeId,
-                    branchId,
+                    scopedBranchId,
                     dayOfWeek
                 );
 
             const effectiveSchedules =
                 await getEffectiveSchedules(
                     employeeId,
-                    branchId,
+                    scopedBranchId,
                     appointmentDate,
                     normalSchedules
                 );
@@ -2327,7 +2346,8 @@ export class AppointmentService {
      */
     async getDoctorWeekSlotSummary(
         employeeId: string,
-        dateStr: string
+        dateStr: string,
+        branchId?: string | null
     ) {
 
         const employee =
@@ -2436,7 +2456,9 @@ export class AppointmentService {
                             dayOfWeek,
 
                         is_active:
-                            true
+                            true,
+
+                        ...(branchId ? { branch_id: branchId } : {})
                     },
 
                     select: {
@@ -2462,7 +2484,9 @@ export class AppointmentService {
                             day,
 
                         is_active:
-                            true
+                            true,
+
+                        ...(branchId ? { branch_id: branchId } : {})
                     },
 
                     select: {

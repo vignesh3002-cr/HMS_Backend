@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import { Prisma } from "@prisma/client";
 import prisma from "../../config/prisma";
 import { PatientRepository } from "./patient.repository";
@@ -384,6 +385,7 @@ export class PatientService {
         let departmentId = data.departmentId;
         let employeeId = data.employeeId;
         let appointmentStatus: string | null = null;
+        let validAppointmentId: string | undefined = undefined;
 
         if (data.appointmentId) {
             const appointment = await prisma.appointment_history.findUnique({
@@ -398,19 +400,47 @@ export class PatientService {
             appointmentStatus = appointment?.status ?? null;
 
             if (appointment) {
+                validAppointmentId = data.appointmentId;
                 branchId ??= appointment.branch_id ?? undefined;
                 departmentId ??= appointment.department_id ?? undefined;
                 employeeId ??= appointment.employee_id ?? undefined;
             }
         }
 
-        // If still no branch, use createdBy's branch
-        if (!branchId) {
+        // If still no branch, resolve from createdBy (user_table -> user_branch_mapping -> employees)
+        let validUserId: string | null = null;
+        if (createdBy) {
             const user = await prisma.user_table.findUnique({
                 where: { user_id: createdBy },
-                select: { branch_id: true }
+                select: { user_id: true, branch_id: true }
             });
-            branchId ??= user?.branch_id ?? undefined;
+            if (user) {
+                validUserId = user.user_id;
+                branchId ??= user.branch_id ?? undefined;
+            }
+            if (!branchId) {
+                const mapping = await prisma.user_branch_mapping.findFirst({
+                    where: { user_id: createdBy, status: 1 },
+                    orderBy: { is_primary_branch: "desc" },
+                    select: { branch_id: true },
+                });
+                branchId ??= mapping?.branch_id ?? undefined;
+            }
+            if (!branchId) {
+                const emp = await prisma.employees.findUnique({
+                    where: { user_id: createdBy },
+                    select: { branch_id: true },
+                });
+                branchId ??= emp?.branch_id ?? undefined;
+            }
+        }
+
+        if (!branchId && data.patientId) {
+            const patient = await prisma.patient_bio_data.findUnique({
+                where: { patient_id: data.patientId },
+                select: { branch_id: true },
+            });
+            branchId ??= patient?.branch_id ?? undefined;
         }
 
         if (!branchId) {
@@ -431,8 +461,8 @@ export class PatientService {
         const painScoreValue = painRaw === undefined || painRaw === null ? null : BigInt(painRaw);
 
         return prisma.$transaction(async (tx) => {
-            let encounter = data.appointmentId
-                ? await tx.encounter.findUnique({ where: { appointment_id: data.appointmentId } })
+            let encounter = validAppointmentId
+                ? await tx.encounter.findUnique({ where: { appointment_id: validAppointmentId } })
                 : null;
 
             if (!encounter) {
@@ -442,19 +472,19 @@ export class PatientService {
                         encounter_no: encounterNo,
                         branch_id: branchId!,
                         patient_id: data.patientId,
-                        appointment_id: data.appointmentId,
+                        appointment_id: validAppointmentId,
                         department_id: departmentId,
                         employee_id: employeeId,
-                        user_id: createdBy,
+                        user_id: validUserId,
                     }
                 });
 
                 /* Vitals are taken with the patient present: the visit has
                    started, so a still-booked appointment is checked in (the
                    doctor's check-in then moves it into consultation). */
-                if (data.appointmentId && (appointmentStatus === "SCHEDULED" || appointmentStatus === "RESCHEDULED")) {
+                if (validAppointmentId && (appointmentStatus === "SCHEDULED" || appointmentStatus === "RESCHEDULED")) {
                     await tx.appointment_history.update({
-                        where: { appointment_id: data.appointmentId },
+                        where: { appointment_id: validAppointmentId },
                         data: { status: "CHECKED_IN" }
                     });
                 }
@@ -480,6 +510,41 @@ export class PatientService {
             fillIfEmpty("blood_sugar", encounter.blood_sugar, bloodSugarValue);
             fillIfEmpty("pain_score", encounter.pain_score, painScoreValue);
             fillIfEmpty("clinical_notes", encounter.clinical_notes, data.clinicalNotes);
+
+            if (hasAnyVital) {
+                let recordedByName: string | null = null;
+                if (validUserId) {
+                    const emp = await tx.employees.findUnique({
+                        where: { user_id: validUserId },
+                        select: { first_name: true, last_name: true },
+                    });
+                    if (emp) {
+                        recordedByName = `${emp.first_name ?? ""} ${emp.last_name ?? ""}`.trim() || null;
+                    }
+                }
+                const existingLog = Array.isArray(encounter.vitals_log)
+                    ? (encounter.vitals_log as any[])
+                    : [];
+                const logEntry = {
+                    entry_id: crypto.randomUUID(),
+                    recorded_at: new Date().toISOString(),
+                    recorded_by: validUserId,
+                    recorded_by_name: recordedByName,
+                    systolic_bp: data.systolicBp ?? null,
+                    diastolic_bp: data.diastolicBp ?? null,
+                    pulse: data.pulse ?? null,
+                    respiratory_rate: data.respiratoryRate ?? null,
+                    spo2: data.oxygenSaturation ?? null,
+                    temperature: data.temperature ?? null,
+                    height: data.height ?? null,
+                    weight: data.weight ?? null,
+                    bmi: computedBmi,
+                    blood_sugar: bloodSugarValue,
+                    pain_score: painRaw ?? null,
+                    remarks: data.clinicalNotes ?? null,
+                };
+                updateData.vitals_log = [...existingLog, logEntry];
+            }
 
             if (Object.keys(updateData).length > 0) {
                 encounter = await tx.encounter.update({

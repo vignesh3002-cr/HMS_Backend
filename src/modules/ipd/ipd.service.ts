@@ -464,7 +464,7 @@ export class IpdService {
             employeeId,
             wardId,
             bedId,
-            allowUnassigned: isEmergency,
+            allowUnassigned: isEmergency || Boolean((data as any).allow_unassigned),
         });
 
         if (status !== IPD_STATUS.PLANNED && status !== IPD_STATUS.ADMITTED) {

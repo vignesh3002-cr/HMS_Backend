@@ -117,55 +117,55 @@ exports.createPatientHistoryValidation = [
         .notEmpty()
         .withMessage("Patient ID is required"),
     (0, express_validator_1.body)("appointmentId")
-        .optional()
+        .optional({ values: "null" })
         .isString()
         .withMessage("Appointment ID must be a string"),
     (0, express_validator_1.body)("systolicBp")
-        .optional()
+        .optional({ values: "null" })
         .isInt({ min: 0, max: 300 })
         .withMessage("Systolic BP must be between 0 and 300"),
     (0, express_validator_1.body)("diastolicBp")
-        .optional()
+        .optional({ values: "null" })
         .isInt({ min: 0, max: 200 })
         .withMessage("Diastolic BP must be between 0 and 200"),
     (0, express_validator_1.body)("pulse")
-        .optional()
+        .optional({ values: "null" })
         .isInt({ min: 0, max: 300 })
         .withMessage("Pulse must be between 0 and 300"),
     (0, express_validator_1.body)("respiratoryRate")
-        .optional()
+        .optional({ values: "null" })
         .isInt({ min: 0, max: 100 })
         .withMessage("Respiratory rate must be between 0 and 100"),
     (0, express_validator_1.body)("temperature")
-        .optional()
+        .optional({ values: "null" })
         .isFloat({ min: 20, max: 45 })
         .withMessage("Temperature must be between 20 and 45"),
     (0, express_validator_1.body)("oxygenSaturation")
-        .optional()
+        .optional({ values: "null" })
         .isFloat({ min: 0, max: 100 })
         .withMessage("Oxygen saturation must be between 0 and 100"),
     (0, express_validator_1.body)("bloodSugar")
-        .optional()
+        .optional({ values: "null" })
         .isString()
         .withMessage("Blood sugar must be a string"),
     (0, express_validator_1.body)("weight")
-        .optional()
+        .optional({ values: "null" })
         .isFloat({ min: 0, max: 500 })
         .withMessage("Weight must be between 0 and 500"),
     (0, express_validator_1.body)("height")
-        .optional()
+        .optional({ values: "null" })
         .isFloat({ min: 0, max: 300 })
         .withMessage("Height must be between 0 and 300"),
     (0, express_validator_1.body)("painScore")
-        .optional()
+        .optional({ values: "null" })
         .isInt({ min: 0, max: 10 })
         .withMessage("Pain score must be between 0 and 10"),
     (0, express_validator_1.body)("severity")
-        .optional()
+        .optional({ values: "null" })
         .isInt({ min: 0, max: 10 })
         .withMessage("Severity must be between 0 and 10"),
     (0, express_validator_1.body)("clinicalNotes")
-        .optional()
+        .optional({ values: "null" })
         .isString()
         .withMessage("Clinical notes must be a string"),
 ];

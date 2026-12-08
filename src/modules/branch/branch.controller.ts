@@ -1,13 +1,39 @@
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { BranchService } from "./branch.service";
+import prisma from "../../config/prisma";
+import { NURSE } from "../../permissions/roles";
 
 const service = new BranchService();
+
+async function getNurseAllowedBranchIds(userId: string): Promise<string[]> {
+  const mappings = await prisma.user_branch_mapping.findMany({
+    where: { user_id: userId, status: 1 },
+    select: { branch_id: true },
+  });
+  if (mappings.length > 0) {
+    return mappings.map((m) => m.branch_id);
+  }
+  const [employee, userRow] = await Promise.all([
+    prisma.employees.findUnique({ where: { user_id: userId }, select: { branch_id: true } }),
+    prisma.user_table.findUnique({ where: { user_id: userId }, select: { branch_id: true } }),
+  ]);
+  const fallback = employee?.branch_id || userRow?.branch_id;
+  return fallback ? [fallback] : [];
+}
 
 export class BranchController {
   async getAllBranches(req: Request, res: Response) {
     try {
       const branches = await service.getAllBranches();
+      const authUser = (req as any).user;
+      if (String(authUser?.role ?? "").toUpperCase() === NURSE && authUser?.user_id) {
+        const allowed = new Set(await getNurseAllowedBranchIds(authUser.user_id));
+        return res.status(200).json({
+          success: true,
+          data: branches.filter((b) => allowed.has(b.branch_id)),
+        });
+      }
       return res.status(200).json({
         success: true,
         data: branches,
@@ -23,6 +49,16 @@ export class BranchController {
   async getBranchById(req: Request, res: Response) {
     try {
       const branchId = String(req.params.branchId);
+      const authUser = (req as any).user;
+      if (String(authUser?.role ?? "").toUpperCase() === NURSE && authUser?.user_id) {
+        const allowed = await getNurseAllowedBranchIds(authUser.user_id);
+        if (!allowed.includes(branchId)) {
+          return res.status(403).json({
+            success: false,
+            message: "Forbidden. You don't have access to this branch.",
+          });
+        }
+      }
       const branch = await service.getBranchById(branchId);
       return res.status(200).json({
         success: true,

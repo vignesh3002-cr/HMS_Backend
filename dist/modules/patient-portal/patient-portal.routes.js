@@ -6,6 +6,8 @@ const patient_portal_controller_1 = require("./patient-portal.controller");
 const router = (0, express_1.Router)();
 const controller = new patient_portal_controller_1.PatientPortalController();
 // All routes require authentication (either role=PATIENT or admin/doctor viewing patient portal)
+router.get("/profile", auth_middleware_1.authenticate, controller.getProfile.bind(controller));
+router.get("/notifications", auth_middleware_1.authenticate, controller.getNotifications.bind(controller));
 router.get("/dashboard", auth_middleware_1.authenticate, controller.getDashboard.bind(controller));
 router.get("/appointments", auth_middleware_1.authenticate, controller.getAppointments.bind(controller));
 router.post("/appointments", auth_middleware_1.authenticate, controller.bookAppointment.bind(controller));

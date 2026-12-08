@@ -125,7 +125,7 @@ class AppointmentController {
                     errors: errors.array()
                 });
             }
-            const summary = await service.getDoctorSlotSummary(req.query.employeeId, req.query.date);
+            const summary = await service.getDoctorSlotSummary(req.query.employeeId, req.query.date, req.query.branchId || null);
             return res.json({
                 success: true,
                 message: "Doctor slot summary fetched successfully",
@@ -149,7 +149,7 @@ class AppointmentController {
                     errors: errors.array()
                 });
             }
-            const summary = await service.getDoctorWeekSlotSummary(req.query.employeeId, req.query.date);
+            const summary = await service.getDoctorWeekSlotSummary(req.query.employeeId, req.query.date, req.query.branchId || null);
             return res.json({
                 success: true,
                 message: "Doctor week slot summary fetched successfully",
@@ -166,6 +166,16 @@ class AppointmentController {
     async getAppointmentByNumber(req, res) {
         try {
             const appointment = await service.getAppointmentByNumber(req.params.appointmentNo);
+            const role = String(req.user?.role ?? "").toUpperCase();
+            const scopedBranchId = req.query.branchId;
+            if (role === "NURSE" &&
+                scopedBranchId &&
+                appointment?.branch_id !== scopedBranchId) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden. You don't have access to this branch.",
+                });
+            }
             return res.json({
                 success: true,
                 message: "Appointment fetched successfully",

@@ -46,6 +46,7 @@ import patientDocumentRoutes from "./modules/patient-document/patientDocument.ro
 import genomicsRoutes from "./modules/genomics/genomics.routes";
 import integrationRoutes from "./modules/integration/integration.routes";
 import patientPortalRoutes from "./modules/patient-portal/patient-portal.routes";
+import nurseRoutes from "./modules/nurse/nurse.routes";
 
 import { hashPassword } from "./utils/bcrypt";
 
@@ -153,6 +154,7 @@ app.use("/api/lab-report", labReportRoutes);
 app.use("/api/encounters", encounterRoutes);
 app.use("/api/ipd/duty-roster", dutyRosterRoutes);
 app.use("/api/ipd", ipdRoutes);
+app.use("/api/nurse", nurseRoutes);
 app.use("/api/clinical-details", clinicalDetailsRoutes);
 app.use("/api/consultation", consultationRoutes);
 app.use("/api/permissions", permissionRoutes);

@@ -1,13 +1,41 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BranchController = void 0;
 const express_validator_1 = require("express-validator");
 const branch_service_1 = require("./branch.service");
+const prisma_1 = __importDefault(require("../../config/prisma"));
+const roles_1 = require("../../permissions/roles");
 const service = new branch_service_1.BranchService();
+async function getNurseAllowedBranchIds(userId) {
+    const mappings = await prisma_1.default.user_branch_mapping.findMany({
+        where: { user_id: userId, status: 1 },
+        select: { branch_id: true },
+    });
+    if (mappings.length > 0) {
+        return mappings.map((m) => m.branch_id);
+    }
+    const [employee, userRow] = await Promise.all([
+        prisma_1.default.employees.findUnique({ where: { user_id: userId }, select: { branch_id: true } }),
+        prisma_1.default.user_table.findUnique({ where: { user_id: userId }, select: { branch_id: true } }),
+    ]);
+    const fallback = employee?.branch_id || userRow?.branch_id;
+    return fallback ? [fallback] : [];
+}
 class BranchController {
     async getAllBranches(req, res) {
         try {
             const branches = await service.getAllBranches();
+            const authUser = req.user;
+            if (String(authUser?.role ?? "").toUpperCase() === roles_1.NURSE && authUser?.user_id) {
+                const allowed = new Set(await getNurseAllowedBranchIds(authUser.user_id));
+                return res.status(200).json({
+                    success: true,
+                    data: branches.filter((b) => allowed.has(b.branch_id)),
+                });
+            }
             return res.status(200).json({
                 success: true,
                 data: branches,
@@ -23,6 +51,16 @@ class BranchController {
     async getBranchById(req, res) {
         try {
             const branchId = String(req.params.branchId);
+            const authUser = req.user;
+            if (String(authUser?.role ?? "").toUpperCase() === roles_1.NURSE && authUser?.user_id) {
+                const allowed = await getNurseAllowedBranchIds(authUser.user_id);
+                if (!allowed.includes(branchId)) {
+                    return res.status(403).json({
+                        success: false,
+                        message: "Forbidden. You don't have access to this branch.",
+                    });
+                }
+            }
             const branch = await service.getBranchById(branchId);
             return res.status(200).json({
                 success: true,

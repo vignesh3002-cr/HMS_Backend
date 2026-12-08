@@ -549,7 +549,7 @@ router.put(
 router.post(
     "/plans/:planId/orders/complete",
     authenticate,
-    authorize("chemo.plan.update"),
+    authorizeAny("chemo.plan.update", "chemo.administration.record"),
     completePlanOrdersValidation,
     controller.completePlanOrders.bind(controller)
 );
@@ -573,7 +573,7 @@ router.get(
 router.put(
     "/plans/:planId/orders/:cycleNumber/:cycleDay",
     authenticate,
-    authorize("chemo.plan.update"),
+    authorizeAny("chemo.plan.update", "chemo.administration.record"),
     savePlanOrderValidation,
     controller.savePlanOrder.bind(controller)
 );
@@ -581,7 +581,7 @@ router.put(
 router.patch(
     "/plans/:planId/orders/:cycleNumber/:cycleDay/investigations/status",
     authenticate,
-    authorize("chemo.plan.update"),
+    authorizeAny("chemo.plan.update", "chemo.administration.record"),
     planInvestigationStatusValidation,
     controller.updatePlanInvestigationStatus.bind(controller)
 );
@@ -591,7 +591,7 @@ router.patch(
 router.post(
     "/plans/:planId/cycles",
     authenticate,
-    authorize("chemo.cycle.manage"),
+    authorizeAny("chemo.cycle.manage", "chemo.administration.record"),
     createCycleValidation,
     controller.createCycle.bind(controller)
 );
@@ -615,7 +615,7 @@ router.get(
 router.put(
     "/cycles/:cycleId",
     authenticate,
-    authorize("chemo.cycle.manage"),
+    authorizeAny("chemo.cycle.manage", "chemo.administration.record"),
     updateCycleValidation,
     controller.updateCycle.bind(controller)
 );
@@ -623,7 +623,7 @@ router.put(
 router.patch(
     "/cycles/:cycleId/status",
     authenticate,
-    authorize("chemo.cycle.manage"),
+    authorizeAny("chemo.cycle.manage", "chemo.administration.record"),
     cycleStatusValidation,
     controller.changeCycleStatus.bind(controller)
 );
@@ -749,7 +749,7 @@ router.get(
 router.post(
     "/cycles/:cycleId/followup",
     authenticate,
-    authorize("chemo.followup.record"),
+    authorizeAny("chemo.followup.record", "chemo.administration.record"),
     recordFollowupValidation,
     controller.recordFollowup.bind(controller)
 );

@@ -1,0 +1,16 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../auth/auth.middleware");
+const authorize_1 = require("../../middleware/authorize");
+const branchScope_1 = require("../../middleware/branchScope");
+const nurse_controller_1 = require("./nurse.controller");
+const router = (0, express_1.Router)();
+const controller = new nurse_controller_1.NurseController();
+const nurseStationRoles = (0, authorize_1.authorizeRoles)("NURSE", "SUPER_ADMIN", "HEAD_ADMIN", "ADMIN", "BRANCH_ADMIN");
+router.get("/station-summary", auth_middleware_1.authenticate, nurseStationRoles, branchScope_1.branchScope, controller.getStationSummary.bind(controller));
+router.post("/handover", auth_middleware_1.authenticate, nurseStationRoles, branchScope_1.branchScope, controller.saveHandover.bind(controller));
+router.get("/prescribed-medications", auth_middleware_1.authenticate, nurseStationRoles, branchScope_1.branchScope, controller.getPrescribedMedications.bind(controller));
+router.post("/prescribed-medications/administer", auth_middleware_1.authenticate, nurseStationRoles, branchScope_1.branchScope, controller.administerPrescribedMedication.bind(controller));
+router.get("/my-schedule", auth_middleware_1.authenticate, nurseStationRoles, branchScope_1.branchScope, controller.getMySchedule.bind(controller));
+exports.default = router;

@@ -27,6 +27,7 @@ router.get(
     "/:patientId",
     authenticate,
     authorize("patient.read"),
+    branchScope,
     controller.getPatientById.bind(controller)
 );
 

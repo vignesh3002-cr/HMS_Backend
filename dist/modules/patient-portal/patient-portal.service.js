@@ -8,6 +8,7 @@ const client_1 = require("@prisma/client");
 const prisma_1 = __importDefault(require("../../config/prisma"));
 const lab_report_service_1 = require("../lab-report/lab-report.service");
 const appointment_service_1 = require("../appointment/appointment.service");
+const ipd_service_1 = require("../ipd/ipd.service");
 const chemotherapy_schedule_1 = require("../chemotherapy/chemotherapy.schedule");
 class PatientPortalService {
     appointmentService = new appointment_service_1.AppointmentService();
@@ -27,6 +28,306 @@ class PatientPortalService {
                 return bio.patient_id;
         }
         throw new Error("Patient identifier not found. Please log in again.");
+    }
+    /**
+     * Fetch full patient profile for the authenticated patient
+     */
+    async getProfile(patientId) {
+        const patient = await prisma_1.default.patient_bio_data.findFirst({
+            where: { patient_id: patientId },
+            select: {
+                patient_id: true,
+                patient_first_name: true,
+                patient_middle_name: true,
+                patient_last_name: true,
+                patient_gender: true,
+                patient_dob: true,
+                patient_age: true,
+                patient_blood_group: true,
+                patient_primary_mobile: true,
+                patient_alternate_mobile: true,
+                patient_email: true,
+                patient_marital_status: true,
+                patient_nationality: true,
+                patient_photo_url: true,
+                patient_type: true,
+                patient_active: true,
+                patient_state: true,
+                patient_district: true,
+                patient_area: true,
+                patient_pincode: true,
+                Patient_address: true,
+                Patient_Emergency_contact_name: true,
+                Emergency_contact_relation: true,
+                Patient_emergency_mobile: true,
+                branch: {
+                    select: {
+                        branch_id: true,
+                        branch_name: true,
+                        branch_area: true,
+                    },
+                },
+                user_table: {
+                    select: {
+                        username: true,
+                    },
+                },
+            },
+        });
+        if (!patient) {
+            throw new Error("Patient profile not found");
+        }
+        const fullName = [
+            patient.patient_first_name,
+            patient.patient_middle_name,
+            patient.patient_last_name,
+        ]
+            .map((s) => (s ?? "").trim())
+            .filter(Boolean)
+            .join(" ");
+        return {
+            patient_id: patient.patient_id,
+            full_name: fullName || "Patient",
+            patient_first_name: patient.patient_first_name,
+            patient_middle_name: patient.patient_middle_name,
+            patient_last_name: patient.patient_last_name,
+            patient_gender: patient.patient_gender,
+            patient_dob: patient.patient_dob ? patient.patient_dob.toISOString().slice(0, 10) : null,
+            patient_age: patient.patient_age,
+            patient_blood_group: patient.patient_blood_group,
+            patient_primary_mobile: patient.patient_primary_mobile,
+            patient_alternate_mobile: patient.patient_alternate_mobile,
+            patient_email: patient.patient_email ?? null,
+            patient_marital_status: patient.patient_marital_status,
+            patient_nationality: patient.patient_nationality,
+            patient_photo_url: patient.patient_photo_url,
+            patient_type: patient.patient_type,
+            patient_active: patient.patient_active,
+            patient_state: patient.patient_state,
+            patient_district: patient.patient_district,
+            patient_area: patient.patient_area,
+            patient_pincode: patient.patient_pincode !== null && patient.patient_pincode !== undefined
+                ? String(patient.patient_pincode)
+                : null,
+            patient_address: patient.Patient_address,
+            emergency_contact_name: patient.Patient_Emergency_contact_name,
+            emergency_contact_relation: patient.Emergency_contact_relation,
+            emergency_contact_mobile: patient.Patient_emergency_mobile,
+            username: patient.user_table?.username ?? null,
+            branch: patient.branch ?? null,
+        };
+    }
+    /**
+     * Aggregated notifications relevant to the authenticated patient:
+     * appointments, inpatient admissions, lab reports, prescriptions, and chemo cycles.
+     */
+    async getNotifications(patientId) {
+        const [appointments, admissions, labOrders, prescriptions, chemoCycles] = await Promise.all([
+            prisma_1.default.appointment_history.findMany({
+                where: { patient_id: patientId },
+                orderBy: { created_at: "desc" },
+                take: 10,
+                select: {
+                    appointment_id: true,
+                    doctor_name: true,
+                    department: true,
+                    appointment_date: true,
+                    appointment_time: true,
+                    status: true,
+                    Patient_type: true,
+                    created_at: true,
+                    cancelled_at: true,
+                    cancel_reason: true,
+                },
+            }),
+            prisma_1.default.admission.findMany({
+                where: { patient_id: patientId },
+                orderBy: { created_at: "desc" },
+                take: 5,
+                select: {
+                    admission_id: true,
+                    ip_number: true,
+                    admission_type: true,
+                    is_daycare: true,
+                    admission_date: true,
+                    status: true,
+                    created_at: true,
+                    ward_master: { select: { ward_name: true } },
+                    bed_master: { select: { bed_number: true } },
+                },
+            }),
+            prisma_1.default.lab_order.findMany({
+                where: {
+                    OR: [
+                        { appointment_history: { patient_id: patientId } },
+                        { patient_history: { patient_id: patientId } },
+                    ],
+                },
+                orderBy: { created_at: "desc" },
+                take: 8,
+                select: {
+                    lab_order_id: true,
+                    order_status: true,
+                    created_at: true,
+                    lab_report: {
+                        select: {
+                            lab_report_id: true,
+                            report_number: true,
+                            report_status: true,
+                            generated_datetime: true,
+                        },
+                    },
+                },
+            }),
+            prisma_1.default.prescription.findMany({
+                where: { patient_history: { patient_id: patientId } },
+                orderBy: { prescription_date: "desc" },
+                take: 5,
+                select: {
+                    prescription_id: true,
+                    prescription_date: true,
+                    prescription_type: true,
+                    prescription_items: { select: { id: true } },
+                },
+            }),
+            prisma_1.default.chemotherapy_cycle.findMany({
+                where: {
+                    deleted_flag: false,
+                    chemotherapy_plan: { patient_id: patientId, deleted_flag: false },
+                },
+                orderBy: { planned_date: "desc" },
+                take: 5,
+                select: {
+                    chemotherapy_cycle_id: true,
+                    cycle_number: true,
+                    planned_date: true,
+                    rescheduled_date: true,
+                    cycle_status: true,
+                    chemotherapy_plan: { select: { regimen_name: true } },
+                },
+            }),
+        ]);
+        const items = [];
+        const fmtDate = (d) => {
+            if (!d)
+                return "";
+            const parsed = new Date(d);
+            if (isNaN(parsed.getTime()))
+                return "";
+            return parsed.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+            });
+        };
+        for (const a of appointments) {
+            const status = String(a.status ?? "SCHEDULED").toUpperCase();
+            const dateText = fmtDate(a.appointment_date);
+            const docText = a.doctor_name ? ` with ${a.doctor_name}` : "";
+            let title = "Appointment Scheduled";
+            let message = `Visit${docText} scheduled for ${dateText}.`;
+            if (status === "CANCELLED") {
+                title = "Appointment Cancelled";
+                message = `Your appointment${docText} on ${dateText} was cancelled${a.cancel_reason ? ` (${a.cancel_reason})` : ""}.`;
+            }
+            else if (status === "RESCHEDULED") {
+                title = "Appointment Rescheduled";
+                message = `Your appointment${docText} was rescheduled to ${dateText}.`;
+            }
+            else if (status === "CHECKED_IN") {
+                title = "Checked In";
+                message = `You are checked in for your visit${docText} on ${dateText}.`;
+            }
+            else if (status === "COMPLETED") {
+                title = "Consultation Completed";
+                message = `Your consultation${docText} on ${dateText} is completed.`;
+            }
+            const ts = (a.cancelled_at || a.created_at || a.appointment_date);
+            items.push({
+                id: `appt-${a.appointment_id}-${status}`,
+                type: "appointment",
+                title,
+                message,
+                createdAt: new Date(ts).getTime(),
+                link: "/patient/appointments",
+                status,
+            });
+        }
+        for (const adm of admissions) {
+            const status = String(adm.status ?? "PLANNED").toUpperCase();
+            const wardBed = adm.ward_master?.ward_name
+                ? ` (${adm.ward_master.ward_name}${adm.bed_master?.bed_number ? ` · Bed ${adm.bed_master.bed_number}` : ""})`
+                : "";
+            let title = "Inpatient Visit Requested";
+            let message = `IP ${adm.ip_number} is planned for ${fmtDate(adm.admission_date)}.`;
+            if (status === "ADMITTED") {
+                title = "Inpatient Admission Active";
+                message = `Admitted under IP ${adm.ip_number}${wardBed}.`;
+            }
+            else if (status === "DISCHARGED") {
+                title = "Discharged";
+                message = `Inpatient stay IP ${adm.ip_number} has been discharged.`;
+            }
+            items.push({
+                id: `adm-${adm.admission_id}-${status}`,
+                type: "admission",
+                title,
+                message,
+                createdAt: new Date(adm.created_at || adm.admission_date).getTime(),
+                link: "/patient/appointments",
+                status,
+            });
+        }
+        for (const lo of labOrders) {
+            const readyReport = (lo.lab_report ?? []).find((r) => ["VERIFIED", "APPROVED", "COMPLETED", "READY"].includes(String(r.report_status ?? "").toUpperCase()));
+            if (readyReport) {
+                items.push({
+                    id: `lab-rep-${readyReport.lab_report_id}`,
+                    type: "lab",
+                    title: "Lab Report Ready",
+                    message: `Report ${readyReport.report_number || lo.lab_order_id} is ready to view.`,
+                    createdAt: new Date(readyReport.generated_datetime || lo.created_at || Date.now()).getTime(),
+                    link: "/patient/reports",
+                    status: readyReport.report_status ?? "READY",
+                });
+            }
+            else {
+                items.push({
+                    id: `lab-ord-${lo.lab_order_id}`,
+                    type: "lab",
+                    title: "Lab Order Placed",
+                    message: `Lab order ${lo.lab_order_id} (${lo.order_status || "Ordered"}).`,
+                    createdAt: new Date(lo.created_at || Date.now()).getTime(),
+                    link: "/patient/reports",
+                    status: lo.order_status ?? "ORDERED",
+                });
+            }
+        }
+        for (const rx of prescriptions) {
+            const count = rx.prescription_items?.length ?? 0;
+            items.push({
+                id: `rx-${rx.prescription_id}`,
+                type: "prescription",
+                title: "New Prescription",
+                message: `Prescription issued on ${fmtDate(rx.prescription_date)}${count > 0 ? ` (${count} medicine${count > 1 ? "s" : ""})` : ""}.`,
+                createdAt: new Date(rx.prescription_date || Date.now()).getTime(),
+                link: "/patient/prescriptions",
+            });
+        }
+        for (const cyc of chemoCycles) {
+            const dateStr = fmtDate(cyc.rescheduled_date || cyc.planned_date);
+            items.push({
+                id: `chemo-${cyc.chemotherapy_cycle_id}-${cyc.cycle_status || "PLANNED"}`,
+                type: "chemo",
+                title: `Chemotherapy Cycle ${cyc.cycle_number}`,
+                message: `${cyc.chemotherapy_plan?.regimen_name || "Chemotherapy"} scheduled for ${dateStr} (${cyc.cycle_status || "PLANNED"}).`,
+                createdAt: new Date(cyc.rescheduled_date || cyc.planned_date).getTime(),
+                link: "/patient/chemotherapy",
+                status: cyc.cycle_status ?? undefined,
+            });
+        }
+        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        return items.slice(0, 25);
     }
     /**
      * Aggregated dashboard data: next appointment, recent reports, today's meds, latest vitals
@@ -358,43 +659,129 @@ class PatientPortalService {
      * List all appointments for this patient
      */
     async getAppointments(patientId) {
-        const appointments = await prisma_1.default.appointment_history.findMany({
-            where: { patient_id: patientId },
-            orderBy: [{ appointment_date: "desc" }, { appointment_time: "desc" }],
-            select: {
-                appointment_id: true,
-                employee_id: true,
-                branch_id: true,
-                department_id: true,
-                doctor_name: true,
-                department: true,
-                appointment_date: true,
-                appointment_time: true,
-                token_number: true,
-                status: true,
-                reason_for_visit: true,
-                consultation_fee: true,
-                duration_minutes: true,
-                created_at: true,
-                branch: {
-                    select: { branch_id: true, branch_name: true, branch_area: true },
+        const [appointments, admissions] = await Promise.all([
+            prisma_1.default.appointment_history.findMany({
+                where: { patient_id: patientId },
+                orderBy: [{ appointment_date: "desc" }, { appointment_time: "desc" }],
+                select: {
+                    appointment_id: true,
+                    employee_id: true,
+                    branch_id: true,
+                    department_id: true,
+                    doctor_name: true,
+                    department: true,
+                    appointment_date: true,
+                    appointment_time: true,
+                    token_number: true,
+                    status: true,
+                    reason_for_visit: true,
+                    consultation_fee: true,
+                    duration_minutes: true,
+                    Patient_type: true,
+                    Patient_visit_type: true,
+                    created_at: true,
+                    branch: {
+                        select: { branch_id: true, branch_name: true, branch_area: true },
+                    },
                 },
-            },
-        });
+            }),
+            prisma_1.default.admission.findMany({
+                where: { patient_id: patientId },
+                orderBy: [{ admission_date: "desc" }, { created_at: "desc" }],
+                select: {
+                    admission_id: true,
+                    ip_number: true,
+                    appointment_id: true,
+                    branch_id: true,
+                    department_id: true,
+                    employee_id: true,
+                    admission_type: true,
+                    is_daycare: true,
+                    admission_date: true,
+                    status: true,
+                    provisional_diagnosis: true,
+                    advance_amount: true,
+                    created_at: true,
+                    branch: {
+                        select: { branch_id: true, branch_name: true, branch_area: true },
+                    },
+                    employees_admission_current_assigned_doctor_idToemployees: {
+                        select: { first_name: true, last_name: true },
+                    },
+                },
+            }),
+        ]);
         const now = new Date();
         now.setHours(0, 0, 0, 0);
-        const upcoming = appointments
-            .filter((a) => {
-            const apptDate = new Date(a.appointment_date);
-            return apptDate >= now && a.status !== "CANCELLED" && a.status !== "NO_SHOW";
-        })
-            .reverse();
-        const past = appointments.filter((a) => {
-            const apptDate = new Date(a.appointment_date);
-            return apptDate < now || a.status === "CANCELLED" || a.status === "NO_SHOW";
+        const linkedAppointmentIds = new Set(admissions.map((adm) => adm.appointment_id).filter(Boolean));
+        const ipdItems = admissions
+            .filter((adm) => !adm.appointment_id || !appointments.some((a) => a.appointment_id === adm.appointment_id))
+            .map((adm) => {
+            const doc = adm.employees_admission_current_assigned_doctor_idToemployees;
+            const docName = doc
+                ? `Dr. ${`${doc.first_name ?? ""} ${doc.last_name ?? ""}`.trim()}`
+                : "Assigned at Hospital";
+            return {
+                appointment_id: adm.ip_number || adm.admission_id,
+                ip_number: adm.ip_number,
+                is_ipd: true,
+                patient_type: "Inpatient (IPD)",
+                patient_visit_type: adm.is_daycare
+                    ? "Daycare"
+                    : adm.admission_type === "EMERGENCY"
+                        ? "Emergency Visit"
+                        : "Admission",
+                employee_id: adm.employee_id,
+                branch_id: adm.branch_id,
+                department_id: adm.department_id,
+                doctor_name: docName,
+                department: adm.is_daycare
+                    ? "Inpatient (IPD) · Daycare"
+                    : "Inpatient (IPD)",
+                appointment_date: adm.admission_date,
+                appointment_time: "",
+                token_number: null,
+                status: adm.status || "PLANNED",
+                reason_for_visit: adm.provisional_diagnosis ||
+                    (adm.is_daycare ? "IPD Daycare" : "IPD Admission"),
+                consultation_fee: adm.advance_amount ? Number(adm.advance_amount) : null,
+                duration_minutes: null,
+                created_at: adm.created_at,
+                branch: adm.branch,
+            };
         });
+        const opdItems = appointments.map((a) => ({
+            ...a,
+            patient_type: a.Patient_type ?? null,
+            patient_visit_type: a.Patient_visit_type ?? null,
+            is_ipd: linkedAppointmentIds.has(a.appointment_id) ||
+                String(a.Patient_type ?? "").toUpperCase().includes("IPD"),
+        }));
+        const allItems = [...opdItems, ...ipdItems];
+        const isPastItem = (item) => {
+            const s = String(item.status ?? "").toUpperCase();
+            if (item.is_ipd) {
+                if (["DISCHARGED", "CANCELLED", "NO_SHOW", "LAMA", "ABSCONDED"].includes(s)) {
+                    return true;
+                }
+                if (s === "ADMITTED")
+                    return false;
+                const d = new Date(item.appointment_date);
+                return d < now;
+            }
+            const d = new Date(item.appointment_date);
+            return d < now || s === "CANCELLED" || s === "NO_SHOW" || s === "COMPLETED";
+        };
+        const upcoming = allItems
+            .filter((item) => !isPastItem(item))
+            .sort((a, b) => new Date(a.appointment_date).getTime() -
+            new Date(b.appointment_date).getTime());
+        const past = allItems
+            .filter((item) => isPastItem(item))
+            .sort((a, b) => new Date(b.appointment_date).getTime() -
+            new Date(a.appointment_date).getTime());
         return {
-            total: appointments.length,
+            total: allItems.length,
             upcoming,
             past,
         };
@@ -1055,6 +1442,38 @@ class PatientPortalService {
         const fullName = [patient.patient_first_name, patient.patient_middle_name, patient.patient_last_name]
             .filter(Boolean)
             .join(" ");
+        const patientType = data.patient_type === "Inpatient (IPD)" ? "Inpatient (IPD)" : "Outpatient (OPD)";
+        const visitType = data.patient_visit_type || (patientType === "Inpatient (IPD)" ? "Admission" : "First Consultation");
+        const createdBy = user?.username || patientId;
+        // Inpatient (IPD) requests from Patient Portal do not capture doctor or slot;
+        // ward & bed are assigned later at the hospital.
+        if (patientType === "Inpatient (IPD)" && (!data.employee_id || !data.appointment_time)) {
+            const vtUpper = String(visitType).trim().toUpperCase();
+            const isDaycare = vtUpper === "DAYCARE";
+            const ipdService = new ipd_service_1.IpdService();
+            const reasonText = data.provisional_diagnosis?.trim() ||
+                data.reason_for_visit?.trim() ||
+                `IPD ${visitType}`;
+            return ipdService.createAdmission({
+                patient_id: patientId,
+                branch_id: data.branch_id,
+                admission_type: isDaycare ? "Daycare" : "REGULAR",
+                is_daycare: isDaycare,
+                admission_date: data.appointment_date || undefined,
+                payment_mode: data.ipd_payment_mode || undefined,
+                expected_stay_days: data.expected_stay_days !== undefined && data.expected_stay_days !== null
+                    ? Number(data.expected_stay_days)
+                    : undefined,
+                advance_amount: data.advance_amount !== undefined && data.advance_amount !== null
+                    ? Number(data.advance_amount)
+                    : undefined,
+                provisional_diagnosis: vtUpper.includes("EMERGENCY") && !reasonText.toUpperCase().includes("EMERGENCY")
+                    ? `Emergency Visit: ${reasonText}`
+                    : reasonText,
+                status: "PLANNED",
+                allow_unassigned: true,
+            }, createdBy);
+        }
         const payload = {
             patient_id: patientId,
             patient_name: fullName || "Patient",
@@ -1064,13 +1483,27 @@ class PatientPortalService {
             employee_id: data.employee_id,
             appointment_date: data.appointment_date,
             appointment_time: data.appointment_time,
-            reason_for_visit: data.reason_for_visit || "OPD Consultation",
-            patient_type: "Outpatient (OPD)",
-            patient_visit_type: data.patient_visit_type || "Consultation",
+            reason_for_visit: data.reason_for_visit ||
+                (patientType === "Inpatient (IPD)"
+                    ? data.provisional_diagnosis?.trim() || `IPD ${visitType}`
+                    : "OPD Consultation"),
+            patient_type: patientType,
+            patient_visit_type: visitType,
             booking_source: "PATIENT_PORTAL",
             duration_minutes: Number(data.duration_minutes) || 10,
+            ...(patientType === "Inpatient (IPD)"
+                ? {
+                    ipd_payment_mode: data.ipd_payment_mode || undefined,
+                    expected_stay_days: data.expected_stay_days !== undefined && data.expected_stay_days !== null
+                        ? Number(data.expected_stay_days)
+                        : undefined,
+                    advance_amount: data.advance_amount !== undefined && data.advance_amount !== null
+                        ? Number(data.advance_amount)
+                        : undefined,
+                    provisional_diagnosis: data.provisional_diagnosis?.trim() || undefined,
+                }
+                : {}),
         };
-        const createdBy = user?.username || patientId;
         return this.appointmentService.bookAppointment(payload, createdBy);
     }
     /**

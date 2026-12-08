@@ -46,7 +46,12 @@ class DoctorScheduleController {
                 });
                 return;
             }
-            const result = await doctorSchedule_service_1.doctorScheduleService.getDoctorScheduleChanges(String(employeeId));
+            const rawResult = await doctorSchedule_service_1.doctorScheduleService.getDoctorScheduleChanges(String(employeeId));
+            const role = String(req.user?.role ?? "").toUpperCase();
+            const scopedBranchId = req.query.branchId;
+            const result = role === "NURSE" && scopedBranchId && Array.isArray(rawResult)
+                ? rawResult.filter((item) => item.branch_id === scopedBranchId)
+                : rawResult;
             res.status(200).json({
                 success: true,
                 data: result,
@@ -77,7 +82,12 @@ class DoctorScheduleController {
                 });
                 return;
             }
-            const result = await doctorSchedule_service_1.doctorScheduleService.getScheduleChangesByDate(String(employeeId), String(date));
+            const rawResult = await doctorSchedule_service_1.doctorScheduleService.getScheduleChangesByDate(String(employeeId), String(date));
+            const role = String(req.user?.role ?? "").toUpperCase();
+            const scopedBranchId = req.query.branchId;
+            const result = role === "NURSE" && scopedBranchId && Array.isArray(rawResult)
+                ? rawResult.filter((item) => item.branch_id === scopedBranchId)
+                : rawResult;
             res.status(200).json({
                 success: true,
                 data: result,
@@ -109,9 +119,23 @@ class DoctorScheduleController {
                 });
                 return;
             }
-            const branchId = typeof req.query.branch_id === "string"
+            const requestedBranchId = typeof req.query.branch_id === "string"
                 ? req.query.branch_id
                 : undefined;
+            const role = String(req.user?.role ?? "").toUpperCase();
+            const scopedBranchId = req.query.branchId;
+            if (role === "NURSE" && scopedBranchId) {
+                if (requestedBranchId && requestedBranchId !== scopedBranchId) {
+                    res.status(403).json({
+                        success: false,
+                        message: "Forbidden. You don't have access to this branch.",
+                    });
+                    return;
+                }
+            }
+            const branchId = role === "NURSE" && scopedBranchId
+                ? scopedBranchId
+                : requestedBranchId;
             const result = await doctorSchedule_service_1.doctorScheduleService.getRecurringSchedules(String(employeeId), branchId);
             res.status(200).json({
                 success: true,

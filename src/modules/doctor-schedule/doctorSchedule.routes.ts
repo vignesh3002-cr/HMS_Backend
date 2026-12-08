@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../auth/auth.middleware";
 import { authorizeScheduleChange } from "../../middleware/authorize";
+import { branchScope } from "../../middleware/branchScope";
 import prisma from "../../config/prisma";
 
 import { doctorScheduleController } from "./doctorSchedule.controller";
@@ -45,6 +46,7 @@ router.post(
 router.get(
     "/:employeeId/recurring",
     authenticate,
+    branchScope,
     doctorScheduleController.getRecurringSchedules
 );
 
@@ -106,6 +108,7 @@ router.put(
 router.get(
     "/:employeeId/changes",
     authenticate,
+    branchScope,
     doctorScheduleController.getDoctorScheduleChanges
 );
 
@@ -117,6 +120,7 @@ router.get(
 router.get(
     "/:employeeId/changes/:date",
     authenticate,
+    branchScope,
     doctorScheduleController.getScheduleChangesByDate
 );
 

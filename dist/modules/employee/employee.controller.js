@@ -141,6 +141,16 @@ class EmployeeController {
                 query.excludeEmployeeId = own?.employee_id ?? undefined;
             }
             const result = await service.getEmployees(query);
+            if (String(authReq.user?.role ?? "").toUpperCase() === "NURSE" &&
+                query.branchId &&
+                Array.isArray(result?.employees)) {
+                result.employees = result.employees.map((emp) => ({
+                    ...emp,
+                    branches: Array.isArray(emp.branches)
+                        ? emp.branches.filter((b) => b.branch_id === query.branchId)
+                        : emp.branches,
+                }));
+            }
             return res.status(200).json({
                 success: true,
                 message: "Employees fetched successfully",
@@ -217,6 +227,27 @@ class EmployeeController {
         try {
             console.log("Fetching employee by ID:", req.params.employeeId);
             const employee = await service.getEmployeeById(String(req.params.employeeId));
+            const authReq = req;
+            const scopedBranchId = req.query.branchId;
+            if (String(authReq.user?.role ?? "").toUpperCase() === "NURSE" &&
+                !authReq.isSelfAccess &&
+                scopedBranchId) {
+                const belongsToBranch = employee?.employee?.branch_id === scopedBranchId ||
+                    (Array.isArray(employee?.branches) &&
+                        employee.branches.some((b) => b.branch_id === scopedBranchId));
+                if (!belongsToBranch) {
+                    return res.status(403).json({
+                        success: false,
+                        message: "Forbidden. You don't have access to this branch.",
+                    });
+                }
+                if (Array.isArray(employee.branches)) {
+                    employee.branches = employee.branches.filter((b) => b.branch_id === scopedBranchId);
+                }
+                if (Array.isArray(employee.doctorSchedules)) {
+                    employee.doctorSchedules = employee.doctorSchedules.filter((s) => s.branch_id === scopedBranchId);
+                }
+            }
             return res.status(200).json({
                 success: true,
                 data: employee

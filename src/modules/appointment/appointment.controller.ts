@@ -1,4 +1,4 @@
-﻿import { Request, Response } from "express";
+import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { AppointmentService } from "./appointment.service";
 
@@ -158,7 +158,8 @@ export class AppointmentController {
 
             const summary = await service.getDoctorSlotSummary(
                 req.query.employeeId as string,
-                req.query.date as string
+                req.query.date as string,
+                (req.query.branchId as string) || null
             );
 
             return res.json({
@@ -189,7 +190,8 @@ export class AppointmentController {
 
             const summary = await service.getDoctorWeekSlotSummary(
                 req.query.employeeId as string,
-                req.query.date as string
+                req.query.date as string,
+                (req.query.branchId as string) || null
             );
 
             return res.json({
@@ -211,6 +213,19 @@ export class AppointmentController {
             const appointment = await service.getAppointmentByNumber(
                 req.params.appointmentNo as string
             );
+
+            const role = String((req as any).user?.role ?? "").toUpperCase();
+            const scopedBranchId = req.query.branchId as string | undefined;
+            if (
+                role === "NURSE" &&
+                scopedBranchId &&
+                (appointment as any)?.branch_id !== scopedBranchId
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden. You don't have access to this branch.",
+                });
+            }
 
             return res.json({
                 success: true,

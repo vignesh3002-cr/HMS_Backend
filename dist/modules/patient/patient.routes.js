@@ -10,7 +10,7 @@ const router = (0, express_1.Router)();
 const controller = new patient_controller_1.PatientController();
 router.post("/create", auth_middleware_1.authenticate, (0, authorize_1.authorize)("patient.create"), patient_validation_1.createPatientValidation, controller.createPatient.bind(controller));
 router.get("/", auth_middleware_1.authenticate, (0, authorize_1.authorize)("patient.read"), branchScope_1.branchScope, controller.getPatients.bind(controller));
-router.get("/:patientId", auth_middleware_1.authenticate, (0, authorize_1.authorize)("patient.read"), controller.getPatientById.bind(controller));
+router.get("/:patientId", auth_middleware_1.authenticate, (0, authorize_1.authorize)("patient.read"), branchScope_1.branchScope, controller.getPatientById.bind(controller));
 router.put("/:patientId", auth_middleware_1.authenticate, (0, authorize_1.authorize)("patient.update"), patient_validation_1.updatePatientValidation, controller.updatePatient.bind(controller));
 router.post("/history", auth_middleware_1.authenticate, (0, authorize_1.authorize)("patient.update"), patient_validation_1.createPatientHistoryValidation, controller.createPatientHistory.bind(controller));
 exports.default = router;

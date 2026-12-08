@@ -26,6 +26,14 @@ export interface CreateAppointmentDTO {
 
     schedule_id?: string;
 
+    ipd_payment_mode?: string;
+
+    expected_stay_days?: number;
+
+    advance_amount?: number;
+
+    provisional_diagnosis?: string;
+
 }
 
 export interface UpdateAppointmentDTO {

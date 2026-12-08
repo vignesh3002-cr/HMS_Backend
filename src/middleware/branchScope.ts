@@ -70,6 +70,23 @@ export const branchScope: RequestHandler = async (req, res, next) => {
         const allowedBranches = mappings.map((m) => m.branch_id);
 
         if (allowedBranches.length === 0) {
+            const [emp, usr] = await Promise.all([
+                prisma.employees.findUnique({
+                    where: { user_id: user.user_id },
+                    select: { branch_id: true },
+                }),
+                prisma.user_table.findUnique({
+                    where: { user_id: user.user_id },
+                    select: { branch_id: true },
+                }),
+            ]);
+            const fallbackBranchId = emp?.branch_id || usr?.branch_id;
+            if (fallbackBranchId) {
+                allowedBranches.push(fallbackBranchId);
+            }
+        }
+
+        if (allowedBranches.length === 0) {
             return res.status(403).json({
                 success: false,
                 message: "No branch has been assigned to your account.",
@@ -95,6 +112,12 @@ export const branchScope: RequestHandler = async (req, res, next) => {
                 // repositories) actually filter by it.
                 req.query.branchId = requestedBranchId;
                 return next();
+            }
+            if (requestedBranchId && requestedBranchId !== allowedBranches[0]) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden. You don't have access to this branch.",
+                });
             }
             // Single branch - auto-assign
             req.query.branchId = allowedBranches[0];

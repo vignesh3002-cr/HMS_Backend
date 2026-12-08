@@ -99,17 +99,17 @@ router.get("/plans/:planId/hydration", auth_middleware_1.authenticate, (0, autho
 router.put("/plans/:planId/hydration", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.update"), chemotherapy_validation_1.planHydrationValidation, controller.replacePlanHydration.bind(controller));
 // ---------------- Cycle day orders ----------------
 // "complete" is registered before the ":cycleNumber/:cycleDay" routes.
-router.post("/plans/:planId/orders/complete", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.update"), chemotherapy_validation_1.completePlanOrdersValidation, controller.completePlanOrders.bind(controller));
+router.post("/plans/:planId/orders/complete", auth_middleware_1.authenticate, (0, authorize_1.authorizeAny)("chemo.plan.update", "chemo.administration.record"), chemotherapy_validation_1.completePlanOrdersValidation, controller.completePlanOrders.bind(controller));
 router.get("/plans/:planId/orders", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.read"), chemotherapy_validation_1.planIdParamValidation, controller.listPlanOrders.bind(controller));
 router.get("/plans/:planId/orders/:cycleNumber/:cycleDay", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.read"), chemotherapy_validation_1.planOrderParamValidation, controller.getPlanOrder.bind(controller));
-router.put("/plans/:planId/orders/:cycleNumber/:cycleDay", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.update"), chemotherapy_validation_1.savePlanOrderValidation, controller.savePlanOrder.bind(controller));
-router.patch("/plans/:planId/orders/:cycleNumber/:cycleDay/investigations/status", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.update"), chemotherapy_validation_1.planInvestigationStatusValidation, controller.updatePlanInvestigationStatus.bind(controller));
+router.put("/plans/:planId/orders/:cycleNumber/:cycleDay", auth_middleware_1.authenticate, (0, authorize_1.authorizeAny)("chemo.plan.update", "chemo.administration.record"), chemotherapy_validation_1.savePlanOrderValidation, controller.savePlanOrder.bind(controller));
+router.patch("/plans/:planId/orders/:cycleNumber/:cycleDay/investigations/status", auth_middleware_1.authenticate, (0, authorize_1.authorizeAny)("chemo.plan.update", "chemo.administration.record"), chemotherapy_validation_1.planInvestigationStatusValidation, controller.updatePlanInvestigationStatus.bind(controller));
 // ---------------- Cycles ----------------
-router.post("/plans/:planId/cycles", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.cycle.manage"), chemotherapy_validation_1.createCycleValidation, controller.createCycle.bind(controller));
+router.post("/plans/:planId/cycles", auth_middleware_1.authenticate, (0, authorize_1.authorizeAny)("chemo.cycle.manage", "chemo.administration.record"), chemotherapy_validation_1.createCycleValidation, controller.createCycle.bind(controller));
 router.get("/plans/:planId/cycles", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.read"), chemotherapy_validation_1.planIdParamValidation, controller.listCyclesForPlan.bind(controller));
 router.get("/cycles/:cycleId", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.read"), chemotherapy_validation_1.cycleIdParamValidation, controller.getCycle.bind(controller));
-router.put("/cycles/:cycleId", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.cycle.manage"), chemotherapy_validation_1.updateCycleValidation, controller.updateCycle.bind(controller));
-router.patch("/cycles/:cycleId/status", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.cycle.manage"), chemotherapy_validation_1.cycleStatusValidation, controller.changeCycleStatus.bind(controller));
+router.put("/cycles/:cycleId", auth_middleware_1.authenticate, (0, authorize_1.authorizeAny)("chemo.cycle.manage", "chemo.administration.record"), chemotherapy_validation_1.updateCycleValidation, controller.updateCycle.bind(controller));
+router.patch("/cycles/:cycleId/status", auth_middleware_1.authenticate, (0, authorize_1.authorizeAny)("chemo.cycle.manage", "chemo.administration.record"), chemotherapy_validation_1.cycleStatusValidation, controller.changeCycleStatus.bind(controller));
 // ---------------- Administration ----------------
 router.post("/cycles/:cycleId/administration", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.administration.record"), chemotherapy_validation_1.recordAdministrationValidation, controller.recordAdministration.bind(controller));
 router.get("/cycles/:cycleId/administration", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.read"), chemotherapy_validation_1.cycleIdParamValidation, controller.listAdministrations.bind(controller));
@@ -131,6 +131,6 @@ router.delete("/adverse-events/:adverseEventId", auth_middleware_1.authenticate,
 router.post("/cycles/:cycleId/lab-review", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.lab_review.record"), chemotherapy_validation_1.recordLabReviewValidation, controller.recordLabReview.bind(controller));
 router.get("/cycles/:cycleId/lab-review", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.read"), chemotherapy_validation_1.cycleIdParamValidation, controller.listLabReviews.bind(controller));
 // ---------------- Followup ----------------
-router.post("/cycles/:cycleId/followup", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.followup.record"), chemotherapy_validation_1.recordFollowupValidation, controller.recordFollowup.bind(controller));
+router.post("/cycles/:cycleId/followup", auth_middleware_1.authenticate, (0, authorize_1.authorizeAny)("chemo.followup.record", "chemo.administration.record"), chemotherapy_validation_1.recordFollowupValidation, controller.recordFollowup.bind(controller));
 router.get("/cycles/:cycleId/followup", auth_middleware_1.authenticate, (0, authorize_1.authorize)("chemo.plan.read"), chemotherapy_validation_1.cycleIdParamValidation, controller.listFollowups.bind(controller));
 exports.default = router;

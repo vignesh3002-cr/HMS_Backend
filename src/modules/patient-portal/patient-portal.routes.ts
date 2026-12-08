@@ -6,6 +6,8 @@ const router = Router();
 const controller = new PatientPortalController();
 
 // All routes require authentication (either role=PATIENT or admin/doctor viewing patient portal)
+router.get("/profile", authenticate, controller.getProfile.bind(controller));
+router.get("/notifications", authenticate, controller.getNotifications.bind(controller));
 router.get("/dashboard", authenticate, controller.getDashboard.bind(controller));
 router.get("/appointments", authenticate, controller.getAppointments.bind(controller));
 router.post("/appointments", authenticate, controller.bookAppointment.bind(controller));

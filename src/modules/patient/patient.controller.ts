@@ -88,6 +88,19 @@ export class PatientController {
                 req.params.patientId as string
             );
 
+            const role = String((req as any).user?.role ?? "").toUpperCase();
+            const scopedBranchId = req.query.branchId as string | undefined;
+            if (
+                role === "NURSE" &&
+                scopedBranchId &&
+                patient?.branch_id !== scopedBranchId
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden. You don't have access to this branch.",
+                });
+            }
+
             return res.json({
                 success: true,
                 message: "Patient fetched successfully",
@@ -147,7 +160,7 @@ export class PatientController {
 
         try {
 
-            const createdBy = (req as any).user?.employee_id || (req as any).user?.user_id || "SYSTEM";
+            const createdBy = (req as any).user?.user_id || null;
 
             const errors = validationResult(req);
 
@@ -161,7 +174,17 @@ export class PatientController {
 
             }
 
-            const history = await service.createPatientHistory(req.body, createdBy);
+            const branchIdHeader =
+                (req as any).branchId ||
+                (typeof req.headers["x-branch-id"] === "string"
+                    ? req.headers["x-branch-id"].trim()
+                    : undefined);
+            const payload = {
+                ...req.body,
+                ...(req.body?.branchId ? {} : branchIdHeader ? { branchId: branchIdHeader } : {}),
+            };
+
+            const history = await service.createPatientHistory(payload, createdBy);
 
             return res.status(201).json({
                 success: true,

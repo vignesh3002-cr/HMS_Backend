@@ -49,6 +49,7 @@ const patientDocument_routes_1 = __importDefault(require("./modules/patient-docu
 const genomics_routes_1 = __importDefault(require("./modules/genomics/genomics.routes"));
 const integration_routes_1 = __importDefault(require("./modules/integration/integration.routes"));
 const patient_portal_routes_1 = __importDefault(require("./modules/patient-portal/patient-portal.routes"));
+const nurse_routes_1 = __importDefault(require("./modules/nurse/nurse.routes"));
 const bcrypt_1 = require("./utils/bcrypt");
 // Fix BigInt serialization - Prisma returns BigInt types
 // that JSON.stringify can't handle
@@ -139,6 +140,7 @@ app.use("/api/lab-report", lab_report_routes_1.default);
 app.use("/api/encounters", encounter_routes_1.default);
 app.use("/api/ipd/duty-roster", dutyRoster_routes_1.default);
 app.use("/api/ipd", ipd_routes_1.default);
+app.use("/api/nurse", nurse_routes_1.default);
 app.use("/api/clinical-details", clinical_details_routes_1.default);
 app.use("/api/consultation", consultation_routes_1.default);
 app.use("/api/permissions", permission_routes_1.default);

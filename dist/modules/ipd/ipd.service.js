@@ -341,7 +341,7 @@ class IpdService {
             employeeId,
             wardId,
             bedId,
-            allowUnassigned: isEmergency,
+            allowUnassigned: isEmergency || Boolean(data.allow_unassigned),
         });
         if (status !== ipd_types_1.IPD_STATUS.PLANNED && status !== ipd_types_1.IPD_STATUS.ADMITTED) {
             throw new Error("A new admission must be PLANNED or ADMITTED");

@@ -498,7 +498,7 @@ class AppointmentService {
                         appointment_date: appointmentDate,
                     }
                 });
-                const tokenNumber = countToday + 1;
+                const tokenNumber = String(countToday + 1);
                 const appointment = await repository.createAppointment(tx, {
                     appointment_id: appointmentId,
                     patient_id: data.patient_id,
@@ -685,6 +685,13 @@ class AppointmentService {
             String(data.patient_type ?? "").trim().toUpperCase().includes("IPD");
         if (isIpd && bookedAppointment?.appointment_id) {
             try {
+                const vtUpper = String(data.patient_visit_type ?? "").trim().toUpperCase();
+                const isDaycare = data.patient_type?.toUpperCase() === "DAYCARE" || vtUpper === "DAYCARE";
+                const admissionType = isDaycare
+                    ? "Daycare"
+                    : vtUpper.includes("EMERGENCY")
+                        ? "EMERGENCY"
+                        : "REGULAR";
                 const ipdService = new ipd_service_1.IpdService();
                 await ipdService.createAdmission({
                     patient_id: data.patient_id,
@@ -692,9 +699,14 @@ class AppointmentService {
                     branch_id: data.branch_id,
                     department_id: data.department_id,
                     employee_id: data.employee_id,
-                    admission_type: data.patient_type?.toUpperCase() === "DAYCARE" ? "Daycare" : "REGULAR",
-                    is_daycare: data.patient_type?.toUpperCase() === "DAYCARE",
-                    provisional_diagnosis: data.reason_for_visit || "IPD Admission",
+                    admission_type: admissionType,
+                    is_daycare: isDaycare,
+                    payment_mode: data.ipd_payment_mode || undefined,
+                    expected_stay_days: data.expected_stay_days ?? undefined,
+                    advance_amount: data.advance_amount ?? undefined,
+                    provisional_diagnosis: data.provisional_diagnosis?.trim() ||
+                        data.reason_for_visit ||
+                        "IPD Admission",
                 }, createdBy);
             }
             catch (ipdErr) {
@@ -1135,7 +1147,7 @@ class AppointmentService {
      * ADD / OVERRIDE changes even when there is no
      * normal schedule on that weekday.
      */
-    async getDoctorSlotSummary(employeeId, dateStr) {
+    async getDoctorSlotSummary(employeeId, dateStr, branchId) {
         const employee = await repository.findEmployee(employeeId);
         if (!employee) {
             throw new Error("Doctor not found");
@@ -1205,9 +1217,12 @@ class AppointmentService {
             }
         }
         let totalSlots = 0;
-        for (const branchId of branchIds) {
-            const normalSchedules = await repository.findActiveDoctorSchedules(employeeId, branchId, dayOfWeek);
-            const effectiveSchedules = await getEffectiveSchedules(employeeId, branchId, appointmentDate, normalSchedules);
+        const scopedBranchIds = branchId
+            ? (branchIds.has(branchId) ? [branchId] : [])
+            : Array.from(branchIds);
+        for (const scopedBranchId of scopedBranchIds) {
+            const normalSchedules = await repository.findActiveDoctorSchedules(employeeId, scopedBranchId, dayOfWeek);
+            const effectiveSchedules = await getEffectiveSchedules(employeeId, scopedBranchId, appointmentDate, normalSchedules);
             totalSlots +=
                 effectiveSchedules.reduce((sum, schedule) => {
                     return (sum +
@@ -1241,7 +1256,7 @@ class AppointmentService {
      * This allows ADD/OVERRIDE-only dates to contribute
      * to the weekly capacity.
      */
-    async getDoctorWeekSlotSummary(employeeId, dateStr) {
+    async getDoctorWeekSlotSummary(employeeId, dateStr, branchId) {
         const employee = await repository.findEmployee(employeeId);
         if (!employee) {
             throw new Error("Doctor not found");
@@ -1292,7 +1307,8 @@ class AppointmentService {
                 where: {
                     employee_id: employeeId,
                     day_of_week: dayOfWeek,
-                    is_active: true
+                    is_active: true,
+                    ...(branchId ? { branch_id: branchId } : {})
                 },
                 select: {
                     branch_id: true
@@ -1308,7 +1324,8 @@ class AppointmentService {
                 where: {
                     employee_id: employeeId,
                     change_date: day,
-                    is_active: true
+                    is_active: true,
+                    ...(branchId ? { branch_id: branchId } : {})
                 },
                 select: {
                     branch_id: true

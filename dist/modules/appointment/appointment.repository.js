@@ -254,13 +254,23 @@ class AppointmentRepository {
         const whereClause = employeeId
             ? { employee_id: employeeId, appointment_date: appointmentDate }
             : { schedule_id: scheduleId, appointment_date: appointmentDate };
-        const result = await tx.appointment_history.aggregate({
+        const existing = await tx.appointment_history.findMany({
             where: whereClause,
-            _max: {
-                token_number: true
-            }
+            select: { token_number: true }
         });
-        return (result._max.token_number ?? 0) + 1;
+        let maxToken = 0;
+        for (const row of existing) {
+            if (!row.token_number)
+                continue;
+            const match = String(row.token_number).match(/^(\d+)/);
+            if (match) {
+                const parsed = parseInt(match[1], 10);
+                if (!Number.isNaN(parsed) && parsed > maxToken) {
+                    maxToken = parsed;
+                }
+            }
+        }
+        return String(maxToken + 1);
     }
     async createAppointment(tx, data) {
         return tx.appointment_history.create({ data });

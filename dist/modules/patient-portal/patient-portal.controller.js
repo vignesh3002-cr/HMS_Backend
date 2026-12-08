@@ -4,6 +4,38 @@ exports.PatientPortalController = void 0;
 const patient_portal_service_1 = require("./patient-portal.service");
 const service = new patient_portal_service_1.PatientPortalService();
 class PatientPortalController {
+    async getProfile(req, res) {
+        try {
+            const patientId = await service.resolvePatientId(req.user);
+            const data = await service.getProfile(patientId);
+            return res.status(200).json({
+                success: true,
+                data,
+            });
+        }
+        catch (err) {
+            return res.status(err.message?.includes("not found") ? 404 : 500).json({
+                success: false,
+                message: err.message || "Failed to load patient profile",
+            });
+        }
+    }
+    async getNotifications(req, res) {
+        try {
+            const patientId = await service.resolvePatientId(req.user);
+            const data = await service.getNotifications(patientId);
+            return res.status(200).json({
+                success: true,
+                data,
+            });
+        }
+        catch (err) {
+            return res.status(err.message?.includes("not found") ? 404 : 500).json({
+                success: false,
+                message: err.message || "Failed to load notifications",
+            });
+        }
+    }
     async getDashboard(req, res) {
         try {
             const patientId = await service.resolvePatientId(req.user);

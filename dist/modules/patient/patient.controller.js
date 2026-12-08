@@ -56,6 +56,16 @@ class PatientController {
     async getPatientById(req, res) {
         try {
             const patient = await service.getPatientById(req.params.patientId);
+            const role = String(req.user?.role ?? "").toUpperCase();
+            const scopedBranchId = req.query.branchId;
+            if (role === "NURSE" &&
+                scopedBranchId &&
+                patient?.branch_id !== scopedBranchId) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden. You don't have access to this branch.",
+                });
+            }
             return res.json({
                 success: true,
                 message: "Patient fetched successfully",
@@ -95,7 +105,7 @@ class PatientController {
     }
     async createPatientHistory(req, res) {
         try {
-            const createdBy = req.user?.employee_id || req.user?.user_id || "SYSTEM";
+            const createdBy = req.user?.user_id || null;
             const errors = (0, express_validator_1.validationResult)(req);
             if (!errors.isEmpty()) {
                 return res.status(400).json({
@@ -104,7 +114,15 @@ class PatientController {
                     errors: errors.array()
                 });
             }
-            const history = await service.createPatientHistory(req.body, createdBy);
+            const branchIdHeader = req.branchId ||
+                (typeof req.headers["x-branch-id"] === "string"
+                    ? req.headers["x-branch-id"].trim()
+                    : undefined);
+            const payload = {
+                ...req.body,
+                ...(req.body?.branchId ? {} : branchIdHeader ? { branchId: branchIdHeader } : {}),
+            };
+            const history = await service.createPatientHistory(payload, createdBy);
             return res.status(201).json({
                 success: true,
                 message: "Vitals recorded successfully",

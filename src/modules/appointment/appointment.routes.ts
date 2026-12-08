@@ -79,6 +79,7 @@ router.get(
     "/available-slots",
     authenticate,
     authorize("appointment.read"),
+    branchScope,
     getAvailableSlotsValidation,
     controller.getAvailableSlots.bind(controller)
 );
@@ -86,6 +87,7 @@ router.get(
 router.get(
     "/doctor-slot-summary",
     authenticate,
+    branchScope,
     getDoctorSlotSummaryValidation,
     controller.getDoctorSlotSummary.bind(controller)
 );
@@ -93,6 +95,7 @@ router.get(
 router.get(
     "/doctor-week-slot-summary",
     authenticate,
+    branchScope,
     getDoctorWeekSlotSummaryValidation,
     controller.getDoctorWeekSlotSummary.bind(controller)
 );
@@ -101,6 +104,7 @@ router.get(
     "/patient-count",
     authenticate,
     authorize("appointment.read"),
+    branchScope,
     getPatientCountValidation,
     controller.getDistinctPatientCount.bind(controller)
 );
@@ -109,6 +113,7 @@ router.get(
     "/:appointmentNo",
     authenticate,
     authorize("appointment.read"),
+    branchScope,
     controller.getAppointmentByNumber.bind(controller)
 );
 

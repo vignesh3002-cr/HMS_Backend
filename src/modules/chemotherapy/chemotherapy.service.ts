@@ -3473,6 +3473,23 @@ await this.repository.updateRegimenProtocolItem(tx, protocolItemId, updated);
             branchIds = mappings.map((m) => String(m.branch_id));
 
             if (branchIds.length === 0) {
+                const [emp, usr] = await Promise.all([
+                    prisma.employees.findUnique({
+                        where: { user_id: userId },
+                        select: { branch_id: true },
+                    }),
+                    prisma.user_table.findUnique({
+                        where: { user_id: userId },
+                        select: { branch_id: true },
+                    }),
+                ]);
+                const fallbackBranchId = emp?.branch_id || usr?.branch_id;
+                if (fallbackBranchId) {
+                    branchIds = [String(fallbackBranchId)];
+                }
+            }
+
+            if (branchIds.length === 0) {
                 return null;
             }
 
